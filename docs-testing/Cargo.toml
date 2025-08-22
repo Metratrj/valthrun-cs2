@@ -1,0 +1,50 @@
+[package]
+name = "docs-testing"
+version.workspace = true
+edition.workspace = true
+description = "Automated testing and validation for Valthrun-CS2 documentation"
+license.workspace = true
+
+[dependencies]
+# Testing framework
+tokio = { version = "1.0", features = ["full"] }
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# HTTP client for link checking
+reqwest = { version = "0.11", features = ["json"] }
+
+# File system operations
+walkdir = "2.0"
+glob = "0.3"
+
+# HTML parsing
+scraper = "0.18"
+select = "0.6"
+
+# Markdown parsing
+pulldown-cmark = "0.10"
+
+# JSON schema validation
+jsonschema = "0.17"
+
+# Regular expressions
+regex = "1.10"
+
+# Command execution
+tokio-process = "0.2"
+
+# Development dependencies
+[dev-dependencies]
+tempfile = "3.8"
+assert_fs = "1.0"
+predicates = "3.0"
+
+[[bin]]
+name = "docs-test"
+path = "src/bin/main.rs"
+
+[lib]
+name = "docs_testing"
+path = "src/lib.rs"

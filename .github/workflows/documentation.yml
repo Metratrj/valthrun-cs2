@@ -1,0 +1,344 @@
+name: Documentation
+
+on:
+  push:
+    branches: ['main', 'master', 'develop']
+    paths:
+      - '**.rs'
+      - '**.md'
+      - 'docs-**/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  pull_request:
+    branches: ['main', 'master', 'develop']
+    paths:
+      - '**.rs'
+      - '**.md'
+      - 'docs-**/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Deploy to GitHub Pages'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Generate Rust documentation
+  rust-docs:
+    name: Generate Rust Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: nightly-2024-10-21
+          override: true
+          components: rustdoc
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Generate Rust documentation
+        run: |
+          echo "📚 Generating Rust documentation..."
+          cargo doc --no-deps --all-features --document-private-items
+          echo "✅ Rust documentation generated"
+
+      - name: Upload Rust docs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-docs
+          path: target/doc/
+          retention-days: 30
+
+  # Build enhanced documentation website
+  build-docs-website:
+    name: Build Documentation Website
+    runs-on: ubuntu-latest
+    needs: [rust-docs]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          override: true
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Download Rust docs
+        uses: actions/download-artifact@v4
+        with:
+          name: rust-docs
+          path: target/doc/
+
+      - name: Build documentation generator
+        run: |
+          echo "🔧 Building documentation generator..."
+          cargo build --release --bin docs-generator
+          cargo build --release --bin docs-website-builder
+          echo "✅ Documentation tools built"
+
+      - name: Generate enhanced documentation
+        run: |
+          echo "📖 Generating enhanced documentation..."
+          
+          # Run documentation generator
+          ./target/release/docs-generator \
+            --workspace-root . \
+            --output-dir generated-docs \
+            --enhance-cs2 \
+            --generate-examples
+          
+          echo "✅ Enhanced documentation generated"
+
+      - name: Build documentation website
+        run: |
+          echo "🌐 Building documentation website..."
+          
+          # Run website builder
+          ./target/release/docs-website-builder \
+            --config docs-website-builder/config.toml \
+            --source-dir . \
+            --output-dir docs-dist \
+            --optimize
+          
+          echo "✅ Documentation website built"
+
+      - name: Copy Rust docs to website
+        run: |
+          echo "📋 Integrating Rust documentation..."
+          mkdir -p docs-dist/api/rust-docs
+          cp -r target/doc/* docs-dist/api/rust-docs/
+          echo "✅ Rust docs integrated"
+
+      - name: Validate documentation
+        run: |
+          echo "🔍 Validating documentation..."
+          
+          # Build and run documentation tester
+          cargo build --release --bin docs-test
+          ./target/release/docs-test \
+            --docs-root docs-dist \
+            --config docs-testing/config.toml \
+            --output-format html \
+            --output-file docs-dist/validation-report.html
+          
+          echo "✅ Documentation validation complete"
+
+      - name: Generate sitemap
+        run: |
+          echo "🗺️ Generating sitemap..."
+          
+          # Create sitemap.xml
+          cat > docs-dist/sitemap.xml << 'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url>
+              <loc>https://valthrun.github.io/cs2-docs/</loc>
+              <lastmod>$(date -Iseconds)</lastmod>
+              <changefreq>weekly</changefreq>
+              <priority>1.0</priority>
+            </url>
+            <url>
+              <loc>https://valthrun.github.io/cs2-docs/api/</loc>
+              <lastmod>$(date -Iseconds)</lastmod>
+              <changefreq>weekly</changefreq>
+              <priority>0.9</priority>
+            </url>
+            <url>
+              <loc>https://valthrun.github.io/cs2-docs/guides/getting-started.html</loc>
+              <lastmod>$(date -Iseconds)</lastmod>
+              <changefreq>weekly</changefreq>
+              <priority>0.8</priority>
+            </url>
+            <url>
+              <loc>https://valthrun.github.io/cs2-docs/examples/interactive-examples.html</loc>
+              <lastmod>$(date -Iseconds)</lastmod>
+              <changefreq>weekly</changefreq>
+              <priority>0.8</priority>
+            </url>
+          </urlset>
+          EOF
+          
+          echo "✅ Sitemap generated"
+
+      - name: Create deployment info
+        run: |
+          echo "📝 Creating deployment info..."
+          
+          # Create deployment metadata
+          cat > docs-dist/deployment-info.json << EOF
+          {
+            "build_time": "$(date -Iseconds)",
+            "commit_sha": "${{ github.sha }}",
+            "commit_ref": "${{ github.ref }}",
+            "workflow_run": "${{ github.run_number }}",
+            "actor": "${{ github.actor }}",
+            "event": "${{ github.event_name }}"
+          }
+          EOF
+          
+          echo "✅ Deployment info created"
+
+      - name: Upload website artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-website
+          path: docs-dist/
+          retention-days: 90
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            *.log
+            target/release/build/*/out/
+          retention-days: 7
+
+  # Test documentation quality
+  test-documentation:
+    name: Test Documentation Quality
+    runs-on: ubuntu-latest
+    needs: [build-docs-website]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download documentation website
+        uses: actions/download-artifact@v4
+        with:
+          name: documentation-website
+          path: docs-dist/
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install documentation testing tools
+        run: |
+          npm install -g html-validate
+          npm install -g lighthouse
+          npm install -g pa11y
+
+      - name: Validate HTML
+        run: |
+          echo "🔍 Validating HTML structure..."
+          find docs-dist -name "*.html" | head -10 | xargs html-validate
+          echo "✅ HTML validation complete"
+
+      - name: Test accessibility
+        run: |
+          echo "♿ Testing accessibility..."
+          
+          # Start a simple HTTP server
+          cd docs-dist
+          python3 -m http.server 8000 &
+          SERVER_PID=$!
+          sleep 3
+          
+          # Test main pages for accessibility
+          pa11y http://localhost:8000/ || true
+          pa11y http://localhost:8000/api/ || true
+          pa11y http://localhost:8000/guides/getting-started.html || true
+          
+          # Stop server
+          kill $SERVER_PID
+          
+          echo "✅ Accessibility testing complete"
+
+      - name: Check links
+        run: |
+          echo "🔗 Checking documentation links..."
+          
+          # Install and run link checker
+          pip install linkchecker
+          cd docs-dist
+          python3 -m http.server 8000 &
+          SERVER_PID=$!
+          sleep 3
+          
+          # Check internal links
+          linkchecker --check-extern --ignore-url="^mailto:" http://localhost:8000/ || true
+          
+          # Stop server
+          kill $SERVER_PID
+          
+          echo "✅ Link checking complete"
+
+  # Deploy to GitHub Pages
+  deploy-docs:
+    name: Deploy Documentation
+    runs-on: ubuntu-latest
+    needs: [build-docs-website, test-documentation]
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.event.inputs.deploy == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    
+    steps:
+      - name: Download documentation website
+        uses: actions/download-artifact@v4
+        with:
+          name: documentation-website
+          path: docs-dist/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs-dist/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Update deployment status
+        run: |
+          echo "🚀 Documentation deployed successfully!"
+          echo "📍 URL: ${{ steps.deployment.outputs.page_url }}"
+
+  # Notify about deployment
+  notify-deployment:
+    name: Notify Deployment
+    runs-on: ubuntu-latest
+    needs: [deploy-docs]
+    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    steps:
+      - name: Notification
+        run: |
+          if [ "${{ needs.deploy-docs.result }}" == "success" ]; then
+            echo "✅ Documentation deployment successful"
+            echo "🌐 Available at: https://valthrun.github.io/cs2-docs/"
+          else
+            echo "❌ Documentation deployment failed"
+          fi

@@ -1,0 +1,56 @@
+# Documentation Testing Configuration
+# Used in CI/CD pipeline for automated documentation validation
+
+[testing]
+# Enable different types of testing
+enable_link_checking = true
+enable_html_validation = true
+enable_accessibility_testing = true
+enable_performance_testing = true
+enable_code_examples_testing = true
+
+[link_checking]
+# Configuration for link validation
+check_external_links = false  # Skip external links in CI to avoid rate limits
+timeout_seconds = 10
+max_redirects = 5
+ignore_patterns = [
+    "mailto:*",
+    "tel:*",
+    "#*"  # Skip anchor links for now
+]
+
+[html_validation]
+# HTML structure validation
+check_html5_compliance = true
+require_alt_attributes = true
+check_form_labels = true
+validate_meta_tags = true
+
+[accessibility]
+# Accessibility testing configuration
+check_color_contrast = true
+require_focus_indicators = true
+validate_aria_labels = true
+check_keyboard_navigation = true
+wcag_level = "AA"
+
+[performance]
+# Performance testing thresholds
+max_page_load_time_ms = 3000
+max_first_contentful_paint_ms = 1500
+max_largest_contentful_paint_ms = 2500
+max_cumulative_layout_shift = 0.1
+
+[code_examples]
+# Code example testing
+compile_rust_examples = true
+validate_syntax_highlighting = true
+check_example_completeness = true
+
+[output]
+# Output configuration
+format = "html"  # html, json, text
+include_warnings = true
+include_performance_metrics = true
+generate_summary_report = true
