@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="{{site.language}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{#if page.title}}{{page.title}} - {{/if}}{{site.title}}</title>
+    <meta name="description" content="{{#if page.description}}{{page.description}}{{else}}{{site.description}}{{/if}}">
+    <meta name="author" content="{{site.author}}">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{#if page.assets_path}}{{page.assets_path}}{{else}}./{{/if}}assets/styles.css">
+    <link rel="stylesheet" href="{{#if page.assets_path}}{{page.assets_path}}{{else}}./{{/if}}assets/responsive.css">
+    
+    <!-- JavaScript -->
+    <script src="{{#if page.assets_path}}{{page.assets_path}}{{else}}./{{/if}}assets/navigation.js" defer></script>
+    <script src="{{#if page.assets_path}}{{page.assets_path}}{{else}}./{{/if}}assets/mobile.js" defer></script>
+    {{#if page.include_validator}}
+    <script src="{{#if page.assets_path}}{{page.assets_path}}{{else}}./{{/if}}assets/validator.js" defer></script>
+    {{/if}}
+    
+    <!-- Additional head content -->
+    {{#if page.additional_head}}
+    {{{page.additional_head}}}
+    {{/if}}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="{{#if page.home_path}}{{page.home_path}}{{else}}./{{/if}}index.html" style="color: white; text-decoration: none;">
+                    <h1>{{site.title}}</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="{{#if page.home_path}}{{page.home_path}}{{else}}./{{/if}}index.html">Home</a>
+                <a href="{{#if page.api_path}}{{page.api_path}}{{else}}./{{/if}}api/index.html">API</a>
+                <a href="{{#if page.guides_path}}{{page.guides_path}}{{else}}./{{/if}}guides/getting-started.html">Guides</a>
+                <a href="{{#if page.examples_path}}{{page.examples_path}}{{else}}./{{/if}}examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        {{#if page.show_breadcrumb}}
+        <div class="breadcrumb">
+            {{#each page.breadcrumbs}}
+            {{#if @last}}
+            <span>{{this.title}}</span>
+            {{else}}
+            <a href="{{this.url}}">{{this.title}}</a>
+            {{#unless @last}} > {{/unless}}
+            {{/if}}
+            {{/each}}
+        </div>
+        {{/if}}
+
+        <div class="content-section">
+            {{{content}}}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 {{site.author}}. Educational project.</p>
+                {{#if page.back_link}}
+                <p><a href="{{page.back_link.url}}" style="color: #ffd700;">← {{page.back_link.title}}</a></p>
+                {{/if}}
+            </div>
+        </div>
+    </footer>
+
+    <!-- Additional body content -->
+    {{#if page.additional_body}}
+    {{{page.additional_body}}}
+    {{/if}}
+</body>
+</html>

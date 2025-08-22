@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} - {{site.title}}</title>
+    <meta name="description" content="{{description}}">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="stylesheet" href="../assets/responsive.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>{{site.title}}</h1>
+            </div>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../api/index.html">API</a>
+                <a href="getting-started.html" class="active">Guides</a>
+                <a href="../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../index.html">Home</a> > 
+            <a href="getting-started.html">Guides</a> > 
+            <span>{{title}}</span>
+        </div>
+
+        <div class="content-section">
+            <h2>{{title}}</h2>
+            {{#if description}}
+            <p>{{description}}</p>
+            {{/if}}
+
+            <div class="guide-content">
+                {{{content}}}
+            </div>
+
+            {{#if related_links}}
+            <div class="related-links">
+                <h3>Related Documentation</h3>
+                <ul>
+                    {{#each related_links}}
+                    <li><a href="{{url}}">{{title}}</a></li>
+                    {{/each}}
+                </ul>
+            </div>
+            {{/if}}
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 {{site.author}}. Educational project.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/navigation.js"></script>
+    <script src="../assets/mobile.js"></script>
+</body>
+</html>

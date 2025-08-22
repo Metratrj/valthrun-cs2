@@ -1,0 +1,55 @@
+[package]
+name = "docs-website-builder"
+version.workspace = true
+edition.workspace = true
+description = "Static documentation website builder for Valthrun-CS2"
+license.workspace = true
+
+[dependencies]
+# Core dependencies for website building
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+handlebars = "5.1"
+walkdir = "2.0"
+anyhow = "1.0"
+tokio = { version = "1.0", features = ["full"] }
+
+# CLI dependencies
+clap = { version = "4.4", features = ["derive"] }
+env_logger = "0.10"
+log = "0.4"
+toml = "0.8"
+
+# Markdown processing
+pulldown-cmark = "0.10"
+syntect = "5.1"
+
+# Template and HTML generation
+minijinja = "1.0"
+askama = "0.12"
+
+# File system operations
+fs_extra = "1.3"
+tempfile = "3.8"
+
+# Asset processing
+image = { version = "0.24", optional = true }
+cssparser = "0.31"
+
+# Development dependencies
+[dev-dependencies]
+tempfile = "3.8"
+assert_fs = "1.0"
+predicates = "3.0"
+
+[features]
+default = ["image-processing"]
+image-processing = ["image"]
+
+[[bin]]
+name = "docs-website-builder"
+path = "src/bin/main.rs"
+
+[lib]
+name = "docs_website_builder"
+path = "src/lib.rs"

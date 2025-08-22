@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="{{site.language}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{site.title}}</title>
+    <meta name="description" content="{{site.description}}">
+    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="assets/responsive.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>{{site.title}}</h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="api/index.html">API</a>
+                <a href="guides/getting-started.html">Guides</a>
+                <a href="examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <h2>{{site.title}}</h2>
+            <p>{{site.description}}</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{stats.crates}}</span>
+                    <span class="stat-label">Crates</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{stats.functions}}</span>
+                    <span class="stat-label">Functions</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{stats.structs}}</span>
+                    <span class="stat-label">Structs</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{stats.coverage}}</span>
+                    <span class="stat-label">Coverage</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="features-grid">
+            {{#each features}}
+            <div class="feature-card">
+                <div class="feature-icon">{{icon}}</div>
+                <h3>{{title}}</h3>
+                <p>{{description}}</p>
+                <a href="{{link}}" class="feature-link">Learn More →</a>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 {{site.author}}. Educational project.</p>
+        </div>
+    </footer>
+
+    <script src="assets/navigation.js"></script>
+    <script src="assets/mobile.js"></script>
+</body>
+</html>
