@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2 Internals Deep Dive - Valthrun-CS2 Guides</title>
+    <link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../../index.html">Home</a>
+                <a href="../../api/index.html">API</a>
+                <a href="../getting-started.html">Guides</a>
+                <a href="../../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> > <a href="../getting-started.html">Guides</a> > <span>CS2 Internals</span>
+        </div>
+
+        <div class="content-section">
+            <h2>🔬 CS2 Internals Deep Dive</h2>
+            
+            <p>This comprehensive guide explores the internal architecture of Counter-Strike 2, focusing on memory structures, 
+            entity systems, and game mechanics that are essential for external tool development.</p>
+
+            <div class="quick-access">
+                <h3>📚 Guide Contents</h3>
+                <div class="quick-links">
+                    <a href="#game-architecture" class="quick-link">Game Architecture</a>
+                    <a href="#memory-layout" class="quick-link">Memory Layout</a>
+                    <a href="#entity-system" class="quick-link">Entity System</a>
+                    <a href="#schema-system" class="quick-link">Schema System</a>
+                    <a href="#networking" class="quick-link">Networking</a>
+                    <a href="#anti-cheat" class="quick-link">Anti-Cheat</a>
+                </div>
+            </div>
+
+            <h3 id="game-architecture">🏗️ Game Architecture Overview</h3>
+            
+            <div class="architecture-diagram">
+                <pre class="diagram">
+CS2 Engine Architecture:
+┌─────────────────────────────────────────────────────────────────┐
+│                        CS2 Process                             │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
+│  │   Client    │  │   Server    │  │       Engine2          │  │
+│  │   (UI/Rendering) │ (Game Logic) │  │    (Core Systems)      │  │
+│  │             │  │             │  │                         │  │
+│  │ • Rendering │  │ • Entities  │  │ • Memory Management     │  │
+│  │ • Input     │  │ • Physics   │  │ • Asset Loading         │  │
+│  │ • Audio     │  │ • AI        │  │ • Threading             │  │
+│  │ • Networking│  │ • Weapons   │  │ • File System           │  │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+│         │               │                       │               │
+│         └───────────────┼───────────────────────┘               │
+│                         │                                       │
+│  ┌─────────────────────────────────────────────────────────────┐  │
+│  │                 Shared Systems                             │  │
+│  │                                                            │  │
+│  │  Schema System • Entity Framework • Memory Pools          │  │
+│  │  Event System • Command System • Resource Manager         │  │
+│  └─────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+                </pre>
+            </div>
+
+            <h4>Core Modules</h4>
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Client.dll</h4>
+                    <p>Handles client-side rendering, UI, input processing, and visual effects.</p>
+                    <div class="component-features">
+                        <span class="feature">Rendering Engine</span>
+                        <span class="feature">User Interface</span>
+                        <span class="feature">Input System</span>
+                        <span class="feature">Audio Engine</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small><strong>Size:</strong> ~50MB | <strong>Entities:</strong> Client-side only | <strong>Updates:</strong> 64Hz+</small>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Server.dll</h4>
+                    <p>Contains server-side game logic, physics simulation, and authoritative game state.</p>
+                    <div class="component-features">
+                        <span class="feature">Game Logic</span>
+                        <span class="feature">Physics Engine</span>
+                        <span class="feature">Entity Management</span>
+                        <span class="feature">Anti-Cheat</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small><strong>Size:</strong> ~30MB | <strong>Tick Rate:</strong> 64/128Hz | <strong>Security:</strong> VAC Protected</small>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Engine2.dll</h4>
+                    <p>Core engine providing fundamental systems like memory management and asset loading.</p>
+                    <div class="component-features">
+                        <span class="feature">Memory Manager</span>
+                        <span class="feature">Asset System</span>
+                        <span class="feature">Threading</span>
+                        <span class="feature">File I/O</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small><strong>Size:</strong> ~20MB | <strong>Role:</strong> Foundation | <strong>Access:</strong> Core APIs</small>
+                    </div>
+                </div>
+            </div>
+
+            <h3 id="memory-layout">🧠 Memory Layout Analysis</h3>
+            
+            <div class="deep-dive-section">
+                <h4>Process Memory Structure</h4>
+                <div class="memory-layout">
+                    <pre class="code-block">
+CS2 Process Memory Layout:
+┌─────────────────────────────────────────────────────────┐
+│ Base Address   │ Module        │ Size     │ Description │
+├─────────────────────────────────────────────────────────┤
+│ 0x140000000   │ cs2.exe       │ ~5MB     │ Main executable│
+│ 0x180000000   │ client.dll    │ ~50MB    │ Client module  │
+│ 0x1A0000000   │ server.dll    │ ~30MB    │ Server module  │
+│ 0x1C0000000   │ engine2.dll   │ ~20MB    │ Engine core    │
+│ 0x1E0000000   │ tier0.dll     │ ~2MB     │ Base utilities │
+│ 0x200000000   │ vstdlib.dll   │ ~1MB     │ Standard lib   │
+│ ...           │ ...           │ ...      │ Other DLLs     │
+└─────────────────────────────────────────────────────────┘
+
+Key Memory Regions:
+┌─────────────────────────────────────────────────────────┐
+│ .text section    │ Executable code                      │
+│ .data section    │ Initialized global data              │
+│ .rdata section   │ Read-only data (strings, constants)  │
+│ .pdata section   │ Exception handling data              │
+│ Heap regions     │ Dynamic allocations                  │
+│ Stack regions    │ Thread stacks                        │
+└─────────────────────────────────────────────────────────┘
+                    </pre>
+                </div>
+
+                <h4>Critical Memory Locations</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// Key memory locations in CS2 (example offsets)</span>
+<span class="keyword">pub struct</span> CS2Offsets {
+    <span class="comment">// Entity system</span>
+    <span class="keyword">pub</span> entity_list: <span class="type">u32</span> = <span class="number">0x1234567</span>,
+    <span class="keyword">pub</span> local_player_controller: <span class="type">u32</span> = <span class="number">0x2345678</span>,
+    <span class="keyword">pub</span> local_player_pawn: <span class="type">u32</span> = <span class="number">0x3456789</span>,
+    
+    <span class="comment">// Game state</span>
+    <span class="keyword">pub</span> game_rules: <span class="type">u32</span> = <span class="number">0x4567890</span>,
+    <span class="keyword">pub</span> global_vars: <span class="type">u32</span> = <span class="number">0x5678901</span>,
+    <span class="keyword">pub</span> view_matrix: <span class="type">u32</span> = <span class="number">0x6789012</span>,
+    
+    <span class="comment">// Input system</span>
+    <span class="keyword">pub</span> input_system: <span class="type">u32</span> = <span class="number">0x7890123</span>,
+    <span class="keyword">pub</span> camera_services: <span class="type">u32</span> = <span class="number">0x8901234</span>,
+}
+
+<span class="comment">// Signature-based offset resolution</span>
+<span class="keyword">impl</span> CS2Offsets {
+    <span class="keyword">pub fn</span> resolve_signatures(handle: &CS2Handle) -> <span class="type">Result</span><<span class="type">Self</span>> {
+        <span class="keyword">let</span> entity_list = handle.resolve_signature(
+            Module::Client,
+            &EntityListSignature,
+        )?;
+        
+        <span class="comment">// Resolve other signatures...</span>
+        
+        <span class="type">Ok</span>(<span class="type">Self</span> {
+            entity_list: entity_list <span class="keyword">as</span> <span class="type">u32</span>,
+            <span class="comment">// ... other offsets</span>
+        })
+    }
+}
+                    </pre>
+                </div>
+            </div>
+
+            <h3 id="entity-system">👥 Entity System Deep Dive</h3>
+            
+            <div class="deep-dive-section">
+                <h4>Entity Architecture</h4>
+                <div class="entity-relationships">
+                    <pre class="diagram">
+Entity System Hierarchy:
+
+CEntityIdentity (Identity Layer)
+├── entity_ptr          → Points to actual entity
+├── entity_handle       → Unique identifier
+├── entity_index        → Index in entity list
+├── class_info_ptr      → Schema class information
+└── name_ptr           → Entity name string
+
+CBaseEntity (Base Entity Class)
+├── m_pEntity          → Back reference to identity
+├── m_iTeamNum         → Team number
+├── m_iHealth          → Health points
+├── m_vecOrigin        → World position
+├── m_angRotation      → Rotation angles
+└── Virtual Functions  → Entity behavior
+
+Specialized Entities:
+├── CCSPlayerPawn      → Player characters
+│   ├── m_pBulletServices
+│   ├── m_pCameraServices  
+│   ├── m_pMovementServices
+│   └── m_pWeaponServices
+├── CWeaponBase        → Weapon entities
+│   ├── m_iClip1       → Primary ammo
+│   ├── m_iClip2       → Secondary ammo
+│   └── m_hOwner       → Owner player
+└── CPlantedC4         → Bomb entity
+    ├── m_bBombTicking
+    ├── m_flC4Blow
+    └── m_hBombDefuser
+                    </pre>
+                </div>
+
+                <h4>Entity Iteration Patterns</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// Efficient entity processing</span>
+<span class="keyword">use</span> cs2::{CS2Handle, EntityList, CEntityIdentityEx};
+
+<span class="keyword">async fn</span> process_entities_optimized(handle: &CS2Handle) -> <span class="type">Result</span><<span class="type">Vec</span>&lt;PlayerInfo&gt;> {
+    <span class="keyword">let</span> entity_list = handle.get_entity_list()?;
+    <span class="keyword">let</span> <span class="keyword">mut</span> players = <span class="type">Vec</span>::new();
+    
+    <span class="comment">// Iterate through entities efficiently</span>
+    <span class="keyword">for</span> index <span class="keyword">in</span> <span class="number">1</span>..entity_list.max_entities() {
+        <span class="comment">// Quick validity check</span>
+        <span class="keyword">if</span> !entity_list.is_valid_index(index) {
+            <span class="keyword">continue</span>;
+        }
+        
+        <span class="comment">// Get entity identity</span>
+        <span class="keyword">let</span> identity = entity_list.get_identity(index)?;
+        <span class="keyword">if</span> identity.is_null() {
+            <span class="keyword">continue</span>;
+        }
+        
+        <span class="comment">// Check if it's a player</span>
+        <span class="keyword">let</span> class_info = identity.entity_class_info()?;
+        <span class="keyword">let</span> class_name = class_info.class_name()?;
+        
+        <span class="keyword">if</span> class_name.contains(<span class="string">"CCSPlayerPawn"</span>) {
+            <span class="comment">// Read player data</span>
+            <span class="keyword">if let</span> <span class="type">Ok</span>(player_info) = read_player_data(handle, &identity).await {
+                players.push(player_info);
+            }
+        }
+    }
+    
+    <span class="type">Ok</span>(players)
+}
+
+<span class="keyword">async fn</span> read_player_data(
+    handle: &CS2Handle, 
+    identity: &CEntityIdentity
+) -> <span class="type">Result</span>&lt;PlayerInfo&gt; {
+    <span class="keyword">let</span> entity_ptr = identity.entity_ptr::<CCSPlayerPawn>()?;
+    
+    <span class="comment">// Batch read player data for performance</span>
+    <span class="keyword">let</span> <span class="keyword">mut</span> data_buffer = [<span class="number">0u8</span>; <span class="number">256</span>];
+    handle.read_slice(entity_ptr.address(), &<span class="keyword">mut</span> data_buffer)?;
+    
+    <span class="comment">// Parse data from buffer</span>
+    <span class="keyword">let</span> health = <span class="type">i32</span>::from_le_bytes([
+        data_buffer[<span class="number">0x32C</span>], data_buffer[<span class="number">0x32D</span>], 
+        data_buffer[<span class="number">0x32E</span>], data_buffer[<span class="number">0x32F</span>]
+    ]);
+    
+    <span class="keyword">let</span> team = data_buffer[<span class="number">0x3BF</span>];
+    
+    <span class="comment">// Read position vector</span>
+    <span class="keyword">let</span> pos_x = <span class="type">f32</span>::from_le_bytes([
+        data_buffer[<span class="number">0x1274</span>], data_buffer[<span class="number">0x1275</span>],
+        data_buffer[<span class="number">0x1276</span>], data_buffer[<span class="number">0x1277</span>]
+    ]);
+    
+    <span class="type">Ok</span>(PlayerInfo {
+        health,
+        team,
+        position: [pos_x, <span class="comment">/* y, z */</span>],
+        <span class="comment">// ... other fields</span>
+    })
+}
+                    </pre>
+                </div>
+            </div>
+
+            <h3 id="schema-system">📋 Schema System Analysis</h3>
+            
+            <div class="deep-dive-section">
+                <h4>Schema Structure</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// Schema system deep dive</span>
+<span class="keyword">use</span> cs2_schema::{SchemaScope, SchemaClass, SchemaField};
+
+<span class="keyword">pub struct</span> SchemaAnalysis {
+    <span class="keyword">pub</span> scopes: <span class="type">HashMap</span>&lt;<span class="type">String</span>, SchemaScope&gt;,
+    <span class="keyword">pub</span> class_count: <span class="type">usize</span>,
+    <span class="keyword">pub</span> field_count: <span class="type">usize</span>,
+}
+
+<span class="keyword">impl</span> SchemaAnalysis {
+    <span class="keyword">pub fn</span> analyze_cs2_schema(handle: &CS2Handle) -> <span class="type">Result</span><<span class="type">Self</span>> {
+        <span class="keyword">let</span> <span class="keyword">mut</span> analysis = <span class="type">Self</span> {
+            scopes: <span class="type">HashMap</span>::new(),
+            class_count: <span class="number">0</span>,
+            field_count: <span class="number">0</span>,
+        };
+        
+        <span class="comment">// Analyze client.dll schema</span>
+        <span class="keyword">let</span> client_scope = handle.resolve_schema_scope(<span class="string">"client.dll"</span>)?;
+        analysis.analyze_scope(<span class="string">"client"</span>, &client_scope);
+        
+        <span class="comment">// Analyze server.dll schema</span>
+        <span class="keyword">let</span> server_scope = handle.resolve_schema_scope(<span class="string">"server.dll"</span>)?;
+        analysis.analyze_scope(<span class="string">"server"</span>, &server_scope);
+        
+        <span class="type">Ok</span>(analysis)
+    }
+    
+    <span class="keyword">fn</span> analyze_scope(&<span class="keyword">mut self</span>, name: &<span class="type">str</span>, scope: &SchemaScope) {
+        <span class="keyword">for</span> class <span class="keyword">in</span> scope.classes() {
+            <span class="keyword">self</span>.class_count += <span class="number">1</span>;
+            <span class="keyword">self</span>.field_count += class.fields().len();
+            
+            <span class="comment">// Log interesting classes</span>
+            <span class="keyword">if</span> class.name().contains(<span class="string">"Player"</span>) || class.name().contains(<span class="string">"Weapon"</span>) {
+                println!(<span class="string">"Found {} with {} fields"</span>, class.name(), class.fields().len());
+            }
+        }
+        
+        <span class="keyword">self</span>.scopes.insert(name.to_string(), scope.clone());
+    }
+}
+
+<span class="comment">// Example of runtime offset resolution</span>
+<span class="keyword">pub struct</span> DynamicOffsets {
+    player_health: <span class="type">u32</span>,
+    player_team: <span class="type">u32</span>,
+    player_position: <span class="type">u32</span>,
+    weapon_ammo: <span class="type">u32</span>,
+}
+
+<span class="keyword">impl</span> DynamicOffsets {
+    <span class="keyword">pub fn</span> resolve(schema: &SchemaAnalysis) -> <span class="type">Result</span><<span class="type">Self</span>> {
+        <span class="keyword">let</span> client_scope = schema.scopes.get(<span class="string">"client"</span>)
+            .ok_or(anyhow!(<span class="string">"Client scope not found"</span>))?;
+            
+        <span class="keyword">let</span> player_class = client_scope.get_class(<span class="string">"CCSPlayerPawn"</span>)?;
+        <span class="keyword">let</span> weapon_class = client_scope.get_class(<span class="string">"CWeaponBase"</span>)?;
+        
+        <span class="type">Ok</span>(<span class="type">Self</span> {
+            player_health: player_class.get_field(<span class="string">"m_iHealth"</span>)?.offset,
+            player_team: player_class.get_field(<span class="string">"m_iTeamNum"</span>)?.offset,
+            player_position: player_class.get_field(<span class="string">"m_vOldOrigin"</span>)?.offset,
+            weapon_ammo: weapon_class.get_field(<span class="string">"m_iClip1"</span>)?.offset,
+        })
+    }
+}
+                    </pre>
+                </div>
+            </div>
+
+            <h3 id="networking">🌐 Networking Architecture</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Client-Server Model</h4>
+                    <p>CS2 uses a authoritative server architecture with client prediction.</p>
+                    <div class="component-features">
+                        <span class="feature">Authoritative Server</span>
+                        <span class="feature">Client Prediction</span>
+                        <span class="feature">Lag Compensation</span>
+                        <span class="feature">Anti-Cheat Integration</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Update Rates</h4>
+                    <p>Different update frequencies for various game systems.</p>
+                    <div class="component-features">
+                        <span class="feature">Server: 64/128 Hz</span>
+                        <span class="feature">Client: Variable</span>
+                        <span class="feature">Physics: 64 Hz</span>
+                        <span class="feature">Rendering: Unlocked</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Data Synchronization</h4>
+                    <p>Efficient delta compression and state synchronization.</p>
+                    <div class="component-features">
+                        <span class="feature">Delta Compression</span>
+                        <span class="feature">Entity Interpolation</span>
+                        <span class="feature">Priority System</span>
+                        <span class="feature">Bandwidth Optimization</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 id="anti-cheat">🛡️ Anti-Cheat Considerations</h3>
+            
+            <div class="safety-guidelines">
+                <div class="guideline">
+                    <h5>🔒 VAC (Valve Anti-Cheat)</h5>
+                    <ul>
+                        <li>Signature-based detection of known cheats</li>
+                        <li>Behavioral analysis of player actions</li>
+                        <li>Memory integrity checks</li>
+                        <li>Delayed ban system to avoid detection</li>
+                    </ul>
+                </div>
+
+                <div class="guideline">
+                    <h5>⚡ Overwatch System</h5>
+                    <ul>
+                        <li>Community-driven demo review</li>
+                        <li>Statistical analysis of player performance</li>
+                        <li>Machine learning assistance</li>
+                        <li>Multiple reviewer consensus</li>
+                    </ul>
+                </div>
+
+                <div class="guideline">
+                    <h5>🔧 Technical Countermeasures</h5>
+                    <ul>
+                        <li>Code obfuscation and packing</li>
+                        <li>Runtime integrity verification</li>
+                        <li>API hooking detection</li>
+                        <li>Process and memory analysis</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3 id="best-practices">💡 Development Best Practices</h3>
+            
+            <div class="optimization-tips">
+                <div class="tip">
+                    <h5>Memory Access Optimization</h5>
+                    <ul>
+                        <li>Cache frequently accessed offsets and addresses</li>
+                        <li>Use batch reading for multiple related values</li>
+                        <li>Implement proper error handling for memory failures</li>
+                        <li>Validate pointers before dereferencing</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <h5>Update Detection</h5>
+                    <ul>
+                        <li>Implement signature-based offset resolution</li>
+                        <li>Use schema system for dynamic offset discovery</li>
+                        <li>Monitor game updates and version changes</li>
+                        <li>Implement fallback mechanisms for offset failures</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <h5>Performance Considerations</h5>
+                    <ul>
+                        <li>Minimize memory reads per frame</li>
+                        <li>Use appropriate update frequencies</li>
+                        <li>Implement entity filtering and culling</li>
+                        <li>Profile and optimize hot code paths</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>🔗 Related Resources</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="../../api/cs2/index.html">CS2 API Documentation</a></li>
+                    <li><a href="../getting-started.html">Getting Started Guide</a></li>
+                    <li><a href="../../examples/basic-examples.html">Code Examples</a></li>
+                    <li><a href="architecture.html">System Architecture Guide</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../getting-started.html" style="color: #ffd700;">← Back to Guides</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

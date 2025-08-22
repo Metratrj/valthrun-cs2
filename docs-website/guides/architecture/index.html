@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Architecture - Valthrun-CS2 Guides</title>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script src="../../assets/navigation.js" defer></script>
+    <script src="../../assets/mermaid-integration.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../../index.html">Home</a>
+                <a href="../../api/index.html">API</a>
+                <a href="../getting-started.html">Guides</a>
+                <a href="../../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> > <a href="../getting-started.html">Guides</a> > <span>Architecture</span>
+        </div>
+
+        <div class="content-section">
+            <h2>🏗️ Valthrun-CS2 System Architecture</h2>
+            
+            <p>Comprehensive overview of the Valthrun-CS2 framework architecture, including module dependencies, 
+            data flow, and design patterns used throughout the system.</p>
+
+            <div class="quick-access">
+                <h3>📚 Architecture Overview</h3>
+                <div class="quick-links">
+                    <a href="#overview" class="quick-link">System Overview</a>
+                    <a href="#modules" class="quick-link">Module Architecture</a>
+                    <a href="#data-flow" class="quick-link">Data Flow</a>
+                    <a href="#patterns" class="quick-link">Design Patterns</a>
+                    <a href="#performance" class="quick-link">Performance</a>
+                </div>
+            </div>
+
+            <h3 id="overview">🔍 System Overview</h3>
+            
+            <div class="architecture-diagram">
+                <pre class="diagram">
+Valthrun-CS2 Framework Architecture:
+┌─────────────────────────────────────────────────────────────────┐
+│                        User Applications                       │
+├─────────────────────────────────────────────────────────────────┤
+│  Controller App  │  Radar Client  │  Custom Tools  │  Web UI   │
+└─────────┬───────────────┬──────────────┬─────────────────┬───────┘
+          │               │              │                 │
+┌─────────▼───────────────▼──────────────▼─────────────────▼───────┐
+│                    Framework Layer                             │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
+│  │ Controller  │  │   Overlay   │  │      Radar System      │  │
+│  │   Module    │  │   Module    │  │                         │  │
+│  │             │  │             │  │ Server ←→ Client ←→ Web │  │
+│  │ • ESP       │  │ • Rendering │  │                         │  │
+│  │ • Trigger   │  │ • DirectX   │  │ • WebSocket Protocol    │  │
+│  │ • Settings  │  │ • Fonts     │  │ • Data Broadcasting     │  │
+│  │ • UI        │  │ • Geometry  │  │ • Session Management    │  │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+└─────────┬───────────────┬──────────────┬─────────────────┬───────┘
+          │               │              │                 │
+┌─────────▼───────────────▼──────────────▼─────────────────▼───────┐
+│                      Core Layer                               │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
+│  │  CS2 Core   │  │ Utils State │  │     Schema System      │  │
+│  │             │  │             │  │                         │  │
+│  │ • Memory    │  │ • Registry  │  │ • Provider             │  │
+│  │ • Entities  │  │ • Variables │  │ • Generated Types       │  │
+│  │ • Handles   │  │ • Lifecycle │  │ • Class Definitions     │  │
+│  │ • State     │  │ • Events    │  │ • Field Metadata        │  │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+└─────────────────────────┬───────────────────────────────────────┘
+                          │
+┌─────────────────────────▼───────────────────────────────────────┐
+│                    System Interface                           │
+├─────────────────────────────────────────────────────────────────┤
+│           CS2 Game Process (client.dll, server.dll)           │
+│                                                                │
+│  Memory Access ←→ Entity System ←→ Schema System ←→ Rendering   │
+└─────────────────────────────────────────────────────────────────┘
+                </pre>
+            </div>
+
+            <h3 id="modules">🧩 Module Architecture</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Core Layer</h4>
+                    <p>Foundational modules providing direct CS2 integration and essential utilities.</p>
+                    <div class="component-features">
+                        <span class="feature">CS2 Core</span>
+                        <span class="feature">Utils State</span>
+                        <span class="feature">Schema System</span>
+                        <span class="feature">Memory Management</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small><strong>Dependencies:</strong> Minimal | <strong>Stability:</strong> High | <strong>Performance:</strong> Critical</small>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Framework Layer</h4>
+                    <p>High-level modules building on core functionality to provide user-facing features.</p>
+                    <div class="component-features">
+                        <span class="feature">Controller</span>
+                        <span class="feature">Overlay</span>
+                        <span class="feature">Radar System</span>
+                        <span class="feature">Enhancement APIs</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small><strong>Dependencies:</strong> Core Layer | <strong>Modularity:</strong> High | <strong>Extensibility:</strong> Good</small>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Application Layer</h4>
+                    <p>End-user applications and tools built using the framework.</p>
+                    <div class="component-features">
+                        <span class="feature">Controller App</span>
+                        <span class="feature">Radar Client</span>
+                        <span class="feature">Web Interface</span>
+                        <span class="feature">Custom Tools</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small><strong>Dependencies:</strong> Framework | <strong>Customization:</strong> Full | <strong>Distribution:</strong> Independent</small>
+                    </div>
+                </div>
+            </div>
+
+            <h4>Module Dependency Graph</h4>
+            <div class="architecture-diagram">
+                <pre class="diagram">
+Module Dependencies:
+┌─────────────────────────────────────────────────────────────┐
+│                    Applications                             │
+├─────────────────────────────────────────────────────────────┤
+│  controller-app ←→ radar-client ←→ web-interface            │
+└─────┬─────────────────┬───────────────────┬─────────────────┘
+      │                 │                   │
+┌─────▼─────────────────▼───────────────────▼─────────────────┐
+│                  Framework Modules                         │
+├─────────────────────────────────────────────────────────────┤
+│  controller ←→ overlay ←→ radar-server ←→ radar-shared      │
+└─────┬─────────────────┬───────────────────┬─────────────────┘
+      │                 │                   │
+┌─────▼─────────────────▼───────────────────▼─────────────────┐
+│                    Core Modules                            │
+├─────────────────────────────────────────────────────────────┤
+│  cs2 ←→ utils-state ←→ cs2-schema-* ←→ docs-generator       │
+└─────────────────────────────────────────────────────────────┘
+                </pre>
+            </div>
+
+            <h3 id="data-flow">🌊 Data Flow Architecture</h3>
+            
+            <div class="deep-dive-section">
+                <h4>Game Data Pipeline</h4>
+                <div class="architecture-diagram">
+                    <pre class="diagram">
+Data Flow Through System:
+┌─────────────────────────────────────────────────────────────┐
+│                   CS2 Game Process                         │
+├─────────────────────────────────────────────────────────────┤
+│  Game State │ Entity Data │ Player Info │ Weapon Data      │
+└─────┬───────────────┬─────────────┬─────────────┬───────────┘
+      │               │             │             │
+┌─────▼───────────────▼─────────────▼─────────────▼───────────┐
+│                  Memory Interface                          │
+├─────────────────────────────────────────────────────────────┤
+│  CS2Handle → Memory Reading → Offset Resolution            │
+└─────┬───────────────┬─────────────┬─────────────┬───────────┘
+      │               │             │             │
+┌─────▼───────────────▼─────────────▼─────────────▼───────────┐
+│                  Data Processing                           │
+├─────────────────────────────────────────────────────────────┤
+│  Entity List │ State Variables │ Schema Parser │ Validator  │
+└─────┬───────────────┬─────────────┬─────────────┬───────────┘
+      │               │             │             │
+┌─────▼───────────────▼─────────────▼─────────────▼───────────┐
+│                  Enhancement Layer                         │
+├─────────────────────────────────────────────────────────────┤
+│  ESP Renderer │ Trigger Logic │ Radar Broadcaster │ UI     │
+└─────┬───────────────┬─────────────┬─────────────┬───────────┘
+      │               │             │             │
+┌─────▼───────────────▼─────────────▼─────────────▼───────────┐
+│                    Output Systems                          │
+├─────────────────────────────────────────────────────────────┤
+│  Visual Overlay │ Input Events │ Network Data │ Settings   │
+└─────────────────────────────────────────────────────────────┘
+                    </pre>
+                </div>
+
+                <h4>State Management Flow</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// State management architecture</span>
+<span class="keyword">use</span> utils_state::{StateRegistry, State};
+
+<span class="comment">// Central state registry</span>
+<span class="keyword">let</span> <span class="keyword">mut</span> registry = StateRegistry::new();
+
+<span class="comment">// 1. Initialize core states</span>
+registry.set(StateCS2Handle::new(cs2_handle))?;
+registry.set(StateCS2Memory::new(memory_view))?;
+
+<span class="comment">// 2. Initialize dependent states</span>
+<span class="keyword">let</span> entity_list = StateEntityList::create(&registry, ())?;
+<span class="keyword">let</span> local_player = StateLocalPlayerController::create(&registry, ())?;
+
+<span class="comment">// 3. Framework states</span>
+<span class="keyword">let</span> esp_renderer = ESPRenderer::create(&registry, esp_settings)?;
+<span class="keyword">let</span> trigger_bot = TriggerBot::create(&registry, trigger_settings)?;
+
+<span class="comment">// 4. Update cycle</span>
+<span class="keyword">loop</span> {
+    <span class="comment">// Update core states</span>
+    entity_list.update(&registry)?;
+    local_player.update(&registry)?;
+    
+    <span class="comment">// Update enhancement systems</span>
+    esp_renderer.render(&registry)?;
+    trigger_bot.update(&registry)?;
+    
+    <span class="comment">// Sleep for next frame</span>
+    tokio::time::sleep(Duration::from_millis(<span class="number">16</span>)).await;
+}
+                    </pre>
+                </div>
+            </div>
+
+            <h3 id="patterns">🎨 Design Patterns</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>State Pattern</h4>
+                    <p>Centralized state management with dependency injection and lifecycle management.</p>
+                    <div class="code-example">
+// State trait implementation
+trait State {
+    type Parameter;
+    fn create(registry: &StateRegistry, param: Self::Parameter) -> Result<Self>;
+    fn update(&mut self, registry: &StateRegistry) -> Result<()>;
+}
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Builder Pattern</h4>
+                    <p>Flexible configuration and initialization of complex components.</p>
+                    <div class="code-example">
+// Builder for ESP settings
+ESPSettings::builder()
+    .enable_player_esp(true)
+    .enemy_color([255, 0, 0, 255])
+    .max_distance(1000.0)
+    .build()
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Observer Pattern</h4>
+                    <p>Event-driven updates and change notifications throughout the system.</p>
+                    <div class="code-example">
+// Event system
+entity_list.on_entity_added(|entity| {
+    println!("New entity: {}", entity.index());
+});
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Strategy Pattern</h4>
+                    <p>Pluggable algorithms for different rendering backends and enhancement strategies.</p>
+                    <div class="code-example">
+// Rendering strategy
+trait RenderStrategy {
+    fn render(&self, context: &RenderContext) -> Result<()>;
+}
+                    </div>
+                </div>
+            </div>
+
+            <h3 id="error-handling">🚨 Error Handling Strategy</h3>
+            
+            <div class="deep-dive-section">
+                <h4>Error Categories</h4>
+                <div class="safety-guidelines">
+                    <div class="guideline">
+                        <h5>🔴 Critical Errors</h5>
+                        <ul>
+                            <li>CS2 process not found or terminated</li>
+                            <li>Memory access permission denied</li>
+                            <li>Core module initialization failure</li>
+                            <li>Schema loading failure</li>
+                        </ul>
+                    </div>
+
+                    <div class="guideline">
+                        <h5>🟡 Recoverable Errors</h5>
+                        <ul>
+                            <li>Invalid entity pointer access</li>
+                            <li>Network connection timeout</li>
+                            <li>Temporary memory read failure</li>
+                            <li>UI rendering errors</li>
+                        </ul>
+                    </div>
+
+                    <div class="guideline">
+                        <h5>🟢 Warning Conditions</h5>
+                        <ul>
+                            <li>Entity validation failure</li>
+                            <li>Settings parsing issues</li>
+                            <li>Performance degradation</li>
+                            <li>Non-critical feature unavailable</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h4>Error Propagation</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// Hierarchical error handling</span>
+<span class="keyword">use</span> anyhow::{Result, Context};
+
+<span class="keyword">pub enum</span> FrameworkError {
+    <span class="comment">// Critical - requires shutdown</span>
+    ProcessNotFound,
+    MemoryAccessDenied,
+    
+    <span class="comment">// Recoverable - retry possible</span>
+    EntityAccessFailed(<span class="type">u32</span>),
+    NetworkTimeout,
+    
+    <span class="comment">// Warning - continue with degraded functionality</span>
+    FeatureUnavailable(<span class="type">String</span>),
+    PerformanceWarning,
+}
+
+<span class="keyword">impl</span> FrameworkError {
+    <span class="keyword">pub fn</span> is_critical(&<span class="keyword">self</span>) -> <span class="type">bool</span> {
+        <span class="keyword">matches!</span>(<span class="keyword">self</span>, 
+            <span class="type">Self</span>::ProcessNotFound | 
+            <span class="type">Self</span>::MemoryAccessDenied
+        )
+    }
+    
+    <span class="keyword">pub fn</span> should_retry(&<span class="keyword">self</span>) -> <span class="type">bool</span> {
+        <span class="keyword">matches!</span>(<span class="keyword">self</span>, 
+            <span class="type">Self</span>::EntityAccessFailed(_) | 
+            <span class="type">Self</span>::NetworkTimeout
+        )
+    }
+}
+
+<span class="comment">// Error context propagation</span>
+<span class="keyword">fn</span> read_player_data(handle: &CS2Handle, index: <span class="type">u32</span>) -> <span class="type">Result</span>&lt;PlayerInfo&gt; {
+    <span class="keyword">let</span> entity = handle.get_entity(index)
+        .with_context(|| <span class="keyword">format!</span>(<span class="string">"Failed to get entity {}"</span>, index))?;
+        
+    <span class="keyword">let</span> health = entity.read_health()
+        .context(<span class="string">"Failed to read player health"</span>)?;
+        
+    <span class="type">Ok</span>(PlayerInfo { health, <span class="comment">/* ... */</span> })
+}
+                    </pre>
+                </div>
+            </div>
+
+            <h3 id="performance">⚡ Performance Architecture</h3>
+            
+            <div class="perf-grid">
+                <div class="perf-card">
+                    <h4>Memory Optimization</h4>
+                    <table class="perf-table">
+                        <tr><td>Object pooling</td><td>Entity reuse</td></tr>
+                        <tr><td>Batch operations</td><td>Memory reads</td></tr>
+                        <tr><td>Caching strategy</td><td>Offset resolution</td></tr>
+                        <tr><td>RAII patterns</td><td>Resource cleanup</td></tr>
+                    </table>
+                </div>
+
+                <div class="perf-card">
+                    <h4>Concurrency Model</h4>
+                    <table class="perf-table">
+                        <tr><td>Tokio runtime</td><td>Async execution</td></tr>
+                        <tr><td>Thread pools</td><td>CPU-bound tasks</td></tr>
+                        <tr><td>Lock-free reads</td><td>State access</td></tr>
+                        <tr><td>Message passing</td><td>Inter-module comm</td></tr>
+                    </table>
+                </div>
+
+                <div class="perf-card">
+                    <h4>Update Frequencies</h4>
+                    <table class="perf-table">
+                        <tr><td>Entity updates</td><td>60 Hz</td></tr>
+                        <tr><td>Rendering</td><td>144+ Hz</td></tr>
+                        <tr><td>Network sync</td><td>20 Hz</td></tr>
+                        <tr><td>Settings sync</td><td>1 Hz</td></tr>
+                    </table>
+                </div>
+
+                <div class="perf-card">
+                    <h4>Resource Usage</h4>
+                    <table class="perf-table">
+                        <tr><td>Memory footprint</td><td>&lt;100MB</td></tr>
+                        <tr><td>CPU usage</td><td>&lt;5%</td></tr>
+                        <tr><td>GPU usage</td><td>&lt;2%</td></tr>
+                        <tr><td>Network</td><td>&lt;1MB/s</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3 id="extensibility">🔧 Extensibility Points</h3>
+            
+            <div class="optimization-tips">
+                <div class="tip">
+                    <h5>Custom Enhancement Modules</h5>
+                    <ul>
+                        <li>Implement the State trait for new functionality</li>
+                        <li>Register with StateRegistry for dependency injection</li>
+                        <li>Use existing core APIs for CS2 interaction</li>
+                        <li>Follow error handling and performance patterns</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <h5>Plugin Architecture</h5>
+                    <ul>
+                        <li>Dynamic loading of enhancement modules</li>
+                        <li>Configuration-driven feature activation</li>
+                        <li>Isolated execution contexts for plugins</li>
+                        <li>API versioning for compatibility</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <h5>Custom Rendering Backends</h5>
+                    <ul>
+                        <li>Implement RenderStrategy trait</li>
+                        <li>Support for different graphics APIs</li>
+                        <li>Platform-specific optimizations</li>
+                        <li>Fallback mechanisms for unsupported features</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>🔗 Related Resources</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="../../api/index.html">Complete API Documentation</a></li>
+                    <li><a href="cs2-internals/index.html">CS2 Internals Deep Dive</a></li>
+                    <li><a href="../getting-started.html">Getting Started Guide</a></li>
+                    <li><a href="../../examples/basic-examples.html">Architecture Examples</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../getting-started.html" style="color: #ffd700;">← Back to Guides</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Management Guide - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <link rel="stylesheet" href="../../assets/responsive.css">
+    <script src="../../assets/navigation.js" defer></script>
+    <script src="../../assets/mobile.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../../index.html">Home</a>
+                <a href="../../api/index.html">API</a>
+                <a href="../getting-started.html" class="active">Guides</a>
+                <a href="../../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> > 
+            <a href="../getting-started.html">Guides</a> > 
+            <span>Memory Management</span>
+        </div>
+
+        <div class="content-section">
+            <h2>🧠 Advanced Memory Management in CS2</h2>
+            <p>Comprehensive guide to memory management, process interaction, and safe memory operations in Counter-Strike 2.</p>
+
+            <div class="guide-nav">
+                <ul>
+                    <li><a href="#fundamentals">Memory Fundamentals</a></li>
+                    <li><a href="#process-attachment">Process Attachment</a></li>
+                    <li><a href="#memory-reading">Memory Reading Techniques</a></li>
+                    <li><a href="#error-handling">Error Handling</a></li>
+                    <li><a href="#performance">Performance Optimization</a></li>
+                    <li><a href="#safety">Safety Guidelines</a></li>
+                    <li><a href="#examples">Practical Examples</a></li>
+                </ul>
+            </div>
+
+            <section id="fundamentals">
+                <h3>🔰 Memory Management Fundamentals</h3>
+                
+                <p>Understanding how Valthrun-CS2 interacts with CS2's memory is crucial for effective development. The framework provides several abstraction layers to make memory operations safe and efficient.</p>
+
+                <h4>Memory Architecture Overview</h4>
+                <div class="code-block">
+                    <pre><code>CS2 Process Memory Layout:
+
+┌─────────────────────┐
+│   Stack Memory      │ ← Local variables, function calls
+├─────────────────────┤
+│   Heap Memory       │ ← Dynamic allocations
+├─────────────────────┤
+│   Module Memory     │ ← Loaded DLLs (client.dll, engine2.dll)
+│   - client.dll      │   ← Game logic, entities, players
+│   - engine2.dll     │   ← Engine systems, networking
+│   - tier0.dll       │   ← Base systems
+├─────────────────────┤
+│   Executable Code   │ ← cs2.exe main executable
+└─────────────────────┘</code></pre>
+                </div>
+
+                <h4>Key Memory Concepts</h4>
+                <ul>
+                    <li><strong>Virtual Memory</strong>: Each process has its own virtual address space</li>
+                    <li><strong>Base Addresses</strong>: Module loading addresses that change each run</li>
+                    <li><strong>Offsets</strong>: Relative positions within modules</li>
+                    <li><strong>Pointers</strong>: Memory addresses pointing to other locations</li>
+                    <li><strong>Memory Protection</strong>: Read, write, execute permissions</li>
+                </ul>
+            </section>
+
+            <section id="process-attachment">
+                <h3>🔗 Process Attachment and Initialization</h3>
+
+                <p>Before interacting with CS2's memory, you must establish a connection to the process.</p>
+
+                <h4>Basic Process Attachment</h4>
+                <div class="code-block">
+                    <pre><code>use cs2::{CS2Handle, CS2HandleState};
+use anyhow::Result;
+
+async fn connect_to_cs2() -> Result&lt;CS2Handle&gt; {
+    println!("Searching for CS2 process...");
+    
+    // Create handle with retry logic
+    let handle = CS2Handle::create(false)?; // false = not overlay mode
+    
+    // Verify connection
+    match handle.state() {
+        CS2HandleState::Valid => {
+            println!("✅ Successfully connected to CS2");
+            
+            // Get process information
+            let process_id = handle.process_id()?;
+            println!("📋 Process ID: {}", process_id);
+            
+            // Verify module loading
+            let client_base = handle.resolve_module("client.dll")?;
+            println!("📍 client.dll base: 0x{:X}", client_base);
+            
+            Ok(handle)
+        }
+        CS2HandleState::Invalid => {
+            anyhow::bail!("Failed to attach to CS2 process")
+        }
+    }
+}</code></pre>
+                </div>
+
+                <h4>Advanced Connection Options</h4>
+                <div class="code-block">
+                    <pre><code>// Wait for CS2 to start
+async fn wait_for_cs2() -> Result&lt;CS2Handle&gt; {
+    for attempt in 1..=30 {
+        println!("Attempt {}/30: Looking for CS2...", attempt);
+        
+        match CS2Handle::create(false) {
+            Ok(handle) => {
+                println!("🎯 Found CS2 on attempt {}", attempt);
+                return Ok(handle);
+            }
+            Err(_) => {
+                tokio::time::sleep(Duration::from_secs(2)).await;
+            }
+        }
+    }
+    
+    anyhow::bail!("CS2 not found after 30 attempts")
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="memory-reading">
+                <h3>📖 Memory Reading Techniques</h3>
+
+                <p>Valthrun-CS2 provides multiple methods for reading memory, each optimized for different use cases.</p>
+
+                <h4>Basic Memory Reading</h4>
+                <div class="code-block">
+                    <pre><code>// Reading primitive types
+let health: u32 = handle.read_sized(player_base + 0x334)?;
+let armor: u32 = handle.read_sized(player_base + 0x338)?;
+let money: i32 = handle.read_sized(player_base + 0x3FC)?;
+
+// Reading floating point values
+let position_x: f32 = handle.read_sized(player_base + 0x1274)?;
+let position_y: f32 = handle.read_sized(player_base + 0x1278)?;
+let position_z: f32 = handle.read_sized(player_base + 0x127C)?;
+
+println!("Player Stats:");
+println!("  Health: {} HP", health);
+println!("  Armor: {} AP", armor);
+println!("  Money: ${}", money);
+println!("  Position: ({:.1}, {:.1}, {:.1})", position_x, position_y, position_z);</code></pre>
+                </div>
+
+                <h4>Batch Memory Operations</h4>
+                <div class="code-block">
+                    <pre><code>// Reading arrays and structs
+let mut player_stats = [0u32; 4]; // health, armor, money, team
+let stats_addresses = [
+    player_base + 0x334, // health
+    player_base + 0x338, // armor
+    player_base + 0x3FC, // money
+    player_base + 0x3C8, // team
+];
+
+// Batch read for better performance
+for (i, &addr) in stats_addresses.iter().enumerate() {
+    player_stats[i] = handle.read_sized(addr)?;
+}
+
+// Or read as a slice
+let mut position_vector = [0.0f32; 3];
+handle.read_slice(player_base + 0x1274, &mut position_vector)?;</code></pre>
+                </div>
+
+                <h4>String Reading</h4>
+                <div class="code-block">
+                    <pre><code>// Reading null-terminated strings
+let player_name = handle.read_string(player_base + 0x10, Some(32))?;
+println!("Player name: {}", player_name);
+
+// Reading wide strings (UTF-16)
+let wide_string_addr = handle.read_sized::&lt;u64&gt;(string_ptr)?;
+if wide_string_addr != 0 {
+    // Implementation would depend on specific CS2 string format
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="error-handling">
+                <h3>⚠️ Error Handling and Validation</h3>
+
+                <p>Robust error handling is essential for stable memory operations.</p>
+
+                <h4>Address Validation</h4>
+                <div class="code-block">
+                    <pre><code>fn validate_address(handle: &CS2Handle, address: u64) -> Result&lt;bool&gt; {
+    // Check if address is within valid range
+    if address &lt; 0x10000 || address &gt; 0x7FFFFFFFFFFF {
+        return Ok(false);
+    }
+    
+    // Try to read a small value to test accessibility
+    match handle.read_sized::&lt;u8&gt;(address) {
+        Ok(_) => Ok(true),
+        Err(_) => Ok(false),
+    }
+}
+
+// Safe memory reading with validation
+fn safe_read_u32(handle: &CS2Handle, address: u64) -> Result&lt;Option&lt;u32&gt;&gt; {
+    if !validate_address(handle, address)? {
+        return Ok(None);
+    }
+    
+    match handle.read_sized::&lt;u32&gt;(address) {
+        Ok(value) => Ok(Some(value)),
+        Err(e) => {
+            eprintln!("Failed to read from 0x{:X}: {}", address, e);
+            Ok(None)
+        }
+    }
+}</code></pre>
+                </div>
+
+                <h4>Retry Logic</h4>
+                <div class="code-block">
+                    <pre><code>async fn read_with_retry&lt;T&gt;(
+    handle: &CS2Handle, 
+    address: u64, 
+    max_retries: u32
+) -> Result&lt;T&gt; 
+where 
+    T: Copy + 'static,
+{
+    let mut last_error = None;
+    
+    for attempt in 1..=max_retries {
+        match handle.read_sized::&lt;T&gt;(address) {
+            Ok(value) => return Ok(value),
+            Err(e) => {
+                last_error = Some(e);
+                if attempt &lt; max_retries {
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+            }
+        }
+    }
+    
+    Err(last_error.unwrap())
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="performance">
+                <h3>⚡ Performance Optimization</h3>
+
+                <p>Memory operations can be expensive. Here are techniques to optimize performance.</p>
+
+                <h4>Caching Strategy</h4>
+                <div class="code-block">
+                    <pre><code>use std::time::{Duration, Instant};
+use std::collections::HashMap;
+
+struct MemoryCache {
+    cache: HashMap&lt;u64, (Instant, Vec&lt;u8&gt;)&gt;,
+    ttl: Duration,
+}
+
+impl MemoryCache {
+    fn new(ttl_ms: u64) -> Self {
+        Self {
+            cache: HashMap::new(),
+            ttl: Duration::from_millis(ttl_ms),
+        }
+    }
+    
+    fn get_or_read&lt;T&gt;(&mut self, handle: &CS2Handle, address: u64) -> Result&lt;T&gt; 
+    where 
+        T: Copy + 'static,
+    {
+        let now = Instant::now();
+        let size = std::mem::size_of::&lt;T&gt;();
+        
+        // Check cache
+        if let Some((timestamp, data)) = self.cache.get(&address) {
+            if now.duration_since(*timestamp) &lt; self.ttl && data.len() >= size {
+                unsafe {
+                    return Ok(std::ptr::read(data.as_ptr() as *const T));
+                }
+            }
+        }
+        
+        // Read from memory and cache
+        let value: T = handle.read_sized(address)?;
+        let data = unsafe {
+            std::slice::from_raw_parts(&value as *const T as *const u8, size).to_vec()
+        };
+        self.cache.insert(address, (now, data));
+        
+        Ok(value)
+    }
+}</code></pre>
+                </div>
+
+                <h4>Bulk Operations</h4>
+                <div class="code-block">
+                    <pre><code>// Instead of multiple individual reads
+let health = handle.read_sized::&lt;u32&gt;(base + 0x334)?;
+let armor = handle.read_sized::&lt;u32&gt;(base + 0x338)?;
+let money = handle.read_sized::&lt;i32&gt;(base + 0x3FC)?;
+
+// Use a single bulk read
+#[repr(C)]
+struct PlayerStats {
+    health: u32,    // +0x334
+    armor: u32,     // +0x338
+    _pad1: [u8; 196], // Skip to money offset
+    money: i32,     // +0x3FC
+}
+
+let stats: PlayerStats = handle.read_sized(base + 0x334)?;</code></pre>
+                </div>
+            </section>
+
+            <section id="safety">
+                <h3>🛡️ Safety Guidelines</h3>
+
+                <h4>Memory Safety Rules</h4>
+                <ol>
+                    <li><strong>Always validate addresses</strong> before reading</li>
+                    <li><strong>Handle read failures gracefully</strong> - CS2 memory can change</li>
+                    <li><strong>Use appropriate data types</strong> - match CS2's internal types</li>
+                    <li><strong>Implement timeouts</strong> for long-running operations</li>
+                    <li><strong>Cache frequently accessed data</strong> to reduce API calls</li>
+                </ol>
+
+                <h4>Anti-Cheat Considerations</h4>
+                <div class="alert alert-warning">
+                    <h5>⚠️ Important Notice</h5>
+                    <p>This framework is designed for educational purposes and external tools. Always:</p>
+                    <ul>
+                        <li>Understand your local laws and game terms of service</li>
+                        <li>Use read-only operations when possible</li>
+                        <li>Avoid memory writing unless absolutely necessary</li>
+                        <li>Implement proper detection avoidance measures</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="examples">
+                <h3>💡 Practical Examples</h3>
+
+                <h4>Example: Player Information Reader</h4>
+                <div class="code-block">
+                    <pre><code>use cs2::{CS2Handle, StateEntityList};
+use anyhow::Result;
+
+struct PlayerInfo {
+    health: u32,
+    armor: u32,
+    money: i32,
+    position: [f32; 3],
+    team: u32,
+}
+
+async fn read_all_players(handle: &CS2Handle) -> Result&lt;Vec&lt;PlayerInfo&gt;&gt; {
+    let mut players = Vec::new();
+    
+    // Entity list contains all game objects
+    let entity_list = StateEntityList::create(handle)?;
+    
+    for (index, entity) in entity_list.entities().iter().enumerate() {
+        // Skip non-player entities
+        if index >= 64 { break; }
+        
+        let entity_ptr = match entity.entity_ptr::&lt;()&gt;() {
+            Ok(ptr) if ptr != 0 => ptr,
+            _ => continue,
+        };
+        
+        // Read player data safely
+        let player_info = match read_player_safely(handle, entity_ptr).await {
+            Ok(info) => info,
+            Err(e) => {
+                eprintln!("Failed to read player {}: {}", index, e);
+                continue;
+            }
+        };
+        
+        players.push(player_info);
+    }
+    
+    Ok(players)
+}
+
+async fn read_player_safely(handle: &CS2Handle, base: u64) -> Result&lt;PlayerInfo&gt; {
+    // Read with error handling
+    let health = handle.read_sized::&lt;u32&gt;(base + 0x334)
+        .unwrap_or(0);
+    let armor = handle.read_sized::&lt;u32&gt;(base + 0x338)
+        .unwrap_or(0);
+    let money = handle.read_sized::&lt;i32&gt;(base + 0x3FC)
+        .unwrap_or(0);
+    let team = handle.read_sized::&lt;u32&gt;(base + 0x3C8)
+        .unwrap_or(0);
+    
+    let mut position = [0.0f32; 3];
+    handle.read_slice(base + 0x1274, &mut position)
+        .unwrap_or_else(|_| position = [0.0, 0.0, 0.0]);
+    
+    Ok(PlayerInfo {
+        health,
+        armor,
+        money,
+        position,
+        team,
+    })
+}</code></pre>
+                </div>
+            </section>
+
+            <h3>🔗 Related Documentation</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="../../api/cs2/index.html">CS2 Core API Reference</a></li>
+                    <li><a href="../cs2-internals/index.html">CS2 Internals Guide</a></li>
+                    <li><a href="../../examples/interactive-examples.html">Interactive Memory Examples</a></li>
+                    <li><a href="../getting-started.html">Getting Started Guide</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

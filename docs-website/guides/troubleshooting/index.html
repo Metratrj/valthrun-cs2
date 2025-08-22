@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Troubleshooting Guide - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <link rel="stylesheet" href="../../assets/responsive.css">
+    <script src="../../assets/navigation.js" defer></script>
+    <script src="../../assets/mobile.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../../index.html">Home</a>
+                <a href="../../api/index.html">API</a>
+                <a href="../getting-started.html" class="active">Guides</a>
+                <a href="../../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> > 
+            <a href="../getting-started.html">Guides</a> > 
+            <span>Troubleshooting</span>
+        </div>
+
+        <div class="content-section">
+            <h2>🔧 Comprehensive Troubleshooting Guide</h2>
+            <p>Solutions to common problems, debugging techniques, and performance optimization tips for Valthrun-CS2 development.</p>
+
+            <div class="guide-nav">
+                <ul>
+                    <li><a href="#connection-issues">Connection Issues</a></li>
+                    <li><a href="#build-problems">Build Problems</a></li>
+                    <li><a href="#runtime-errors">Runtime Errors</a></li>
+                    <li><a href="#performance-issues">Performance Issues</a></li>
+                    <li><a href="#memory-problems">Memory Problems</a></li>
+                    <li><a href="#debugging-tools">Debugging Tools</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                </ul>
+            </div>
+
+            <section id="connection-issues">
+                <h3>🔌 Connection and Process Issues</h3>
+
+                <div class="problem-solution">
+                    <h4>❌ "Failed to find CS2 process"</h4>
+                    <div class="problem-details">
+                        <p><strong>Symptoms:</strong> Application cannot locate the CS2 process</p>
+                        <p><strong>Error Messages:</strong></p>
+                        <ul>
+                            <li><code>ProcessError: Could not find CS2 process</code></li>
+                            <li><code>No process found with name "cs2.exe"</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Verify CS2 is running:</strong>
+                                <div class="code-block">
+                                    <pre><code># Check if CS2 is running
+tasklist /fi "imagename eq cs2.exe"
+
+# Expected output:
+# cs2.exe    1234  Console    1     1,234,567 K</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Run as Administrator:</strong>
+                                <p>Some memory operations require elevated privileges. Right-click your application and select "Run as administrator".</p>
+                            </li>
+                            <li><strong>Check process architecture:</strong>
+                                <div class="code-block">
+                                    <pre><code># Ensure your application matches CS2's architecture (64-bit)
+# Check in Task Manager > Details > cs2.exe > Platform</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Anti-virus interference:</strong>
+                                <p>Temporarily disable real-time protection and add your application to the whitelist.</p>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="problem-solution">
+                    <h4>❌ "Access denied to process memory"</h4>
+                    <div class="problem-details">
+                        <p><strong>Symptoms:</strong> Can find CS2 process but cannot read memory</p>
+                        <p><strong>Error Messages:</strong></p>
+                        <ul>
+                            <li><code>MemoryError: Access denied (0x5)</code></li>
+                            <li><code>Failed to open process with required access rights</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Administrator privileges:</strong>
+                                <p>Ensure your application is running with administrator rights.</p>
+                            </li>
+                            <li><strong>Debug privileges:</strong>
+                                <div class="code-block">
+                                    <pre><code>// Enable debug privileges in your code
+use windows::Win32::System::Diagnostics::Debug::*;
+use windows::Win32::Foundation::*;
+
+unsafe {
+    let mut token_handle = HANDLE::default();
+    if OpenProcessToken(
+        GetCurrentProcess(),
+        TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY,
+        &mut token_handle
+    ).is_ok() {
+        // Enable SeDebugPrivilege
+        enable_debug_privilege(token_handle);
+    }
+}</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>UAC Settings:</strong>
+                                <p>Check User Account Control settings and ensure proper elevation.</p>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="problem-solution">
+                    <h4>❌ "Module not found" or "Invalid base address"</h4>
+                    <div class="problem-details">
+                        <p><strong>Symptoms:</strong> Cannot locate required DLL modules</p>
+                        <p><strong>Error Messages:</strong></p>
+                        <ul>
+                            <li><code>ModuleError: client.dll not found</code></li>
+                            <li><code>Invalid base address: 0x0</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Wait for modules to load:</strong>
+                                <div class="code-block">
+                                    <pre><code>async fn wait_for_modules(handle: &CS2Handle) -> Result<()> {
+    for attempt in 1..=30 {
+        if let Ok(base) = handle.resolve_module("client.dll") {
+            if base != 0 {
+                println!("✅ client.dll loaded at 0x{:X}", base);
+                return Ok(());
+            }
+        }
+        
+        println!("⏳ Waiting for modules... ({}/30)", attempt);
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    
+    Err(anyhow::anyhow!("Modules failed to load"))
+}</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Verify game state:</strong>
+                                <p>Ensure CS2 is fully loaded (past main menu, in a game or practice mode).</p>
+                            </li>
+                            <li><strong>Check module names:</strong>
+                                <div class="code-block">
+                                    <pre><code># List all loaded modules
+Get-Process cs2 | Select-Object -ExpandProperty Modules | Select-Object ModuleName, BaseAddress</code></pre>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="build-problems">
+                <h3>🔨 Build and Compilation Problems</h3>
+
+                <div class="problem-solution">
+                    <h4>❌ Compilation errors with Windows SDK</h4>
+                    <div class="problem-details">
+                        <p><strong>Symptoms:</strong> Build fails with Windows API related errors</p>
+                        <p><strong>Error Messages:</strong></p>
+                        <ul>
+                            <li><code>error: failed to run custom build command for 'windows-sys'</code></li>
+                            <li><code>LINK : fatal error LNK1181: cannot open input file</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Install Visual Studio Build Tools:</strong>
+                                <p>Download and install Microsoft C++ Build Tools or Visual Studio with C++ workload.</p>
+                            </li>
+                            <li><strong>Update Windows SDK:</strong>
+                                <div class="code-block">
+                                    <pre><code># Check installed SDKs
+dir "C:\Program Files (x86)\Windows Kits\10\Include"
+
+# Install latest Windows SDK
+# Download from: https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Environment variables:</strong>
+                                <div class="code-block">
+                                    <pre><code># Set required environment variables
+set VCINSTALLDIR=C:\Program Files\Microsoft Visual Studio\2022\Community\VC
+set WindowsSdkDir=C:\Program Files (x86)\Windows Kits\10</code></pre>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="problem-solution">
+                    <h4>❌ Rust toolchain issues</h4>
+                    <div class="problem-details">
+                        <p><strong>Symptoms:</strong> Cargo fails to build with toolchain errors</p>
+                        <p><strong>Error Messages:</strong></p>
+                        <ul>
+                            <li><code>error: toolchain 'nightly-2024-10-21' is not installed</code></li>
+                            <li><code>error: component 'rust-src' is unavailable</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Install required toolchain:</strong>
+                                <div class="code-block">
+                                    <pre><code># Install specific nightly
+rustup toolchain install nightly-2024-10-21
+
+# Set as default
+rustup default nightly-2024-10-21
+
+# Add components
+rustup component add rust-src
+rustup component add rustfmt
+rustup component add clippy</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Update rustup:</strong>
+                                <div class="code-block">
+                                    <pre><code># Update rustup itself
+rustup self update
+
+# Update toolchain
+rustup update</code></pre>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="problem-solution">
+                    <h4>❌ Dependency resolution failures</h4>
+                    <div class="problem-details">
+                        <p><strong>Symptoms:</strong> Cargo cannot resolve or download dependencies</p>
+                        <p><strong>Error Messages:</strong></p>
+                        <ul>
+                            <li><code>failed to get `windows` as a dependency of package</code></li>
+                            <li><code>network timeout or DNS resolution error</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Check network connectivity:</strong>
+                                <div class="code-block">
+                                    <pre><code># Test connectivity to crates.io
+ping crates.io
+
+# Test HTTPS connectivity
+curl -I https://crates.io</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Configure proxy (if needed):</strong>
+                                <div class="code-block">
+                                    <pre><code># In ~/.cargo/config.toml
+[http]
+proxy = "http://proxy.company.com:8080"
+
+[https]
+proxy = "https://proxy.company.com:8080"</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Clear cargo cache:</strong>
+                                <div class="code-block">
+                                    <pre><code># Clear the registry cache
+cargo clean
+rm -rf ~/.cargo/registry/cache
+rm -rf ~/.cargo/git/db</code></pre>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="runtime-errors">
+                <h3>⚡ Runtime Errors and Crashes</h3>
+
+                <div class="problem-solution">
+                    <h4>❌ "Segmentation fault" or "Access violation"</h4>
+                    <div class="problem-details">
+                        <p><strong>Symptoms:</strong> Application crashes with memory access errors</p>
+                        <p><strong>Error Messages:</strong></p>
+                        <ul>
+                            <li><code>Exception in thread 'main': Segmentation fault</code></li>
+                            <li><code>Access violation reading location 0x00000000</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Enable debug symbols:</strong>
+                                <div class="code-block">
+                                    <pre><code># In Cargo.toml
+[profile.dev]
+debug = true
+panic = 'abort'
+
+# Set environment variables
+set RUST_BACKTRACE=full
+set RUST_LOG=debug</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Validate memory addresses:</strong>
+                                <div class="code-block">
+                                    <pre><code>fn safe_read&lt;T&gt;(handle: &CS2Handle, address: u64) -> Result&lt;T&gt; 
+where 
+    T: Copy + 'static 
+{
+    // Validate address range
+    if address &lt; 0x10000 || address &gt; 0x7FFFFFFFFFFF {
+        return Err(anyhow::anyhow!("Invalid address: 0x{:X}", address));
+    }
+    
+    // Try reading
+    handle.read_sized::&lt;T&gt;(address)
+        .with_context(|| format!("Failed to read from 0x{:X}", address))
+}</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Use AddressSanitizer:</strong>
+                                <div class="code-block">
+                                    <pre><code># Build with AddressSanitizer (nightly)
+RUSTFLAGS="-Z sanitizer=address" cargo +nightly build --target x86_64-pc-windows-msvc</code></pre>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="problem-solution">
+                    <h4>❌ "Thread panicked" errors</h4>
+                    <div class="problem-details">
+                        <p><strong>Symptoms:</strong> Application panics with Rust-specific errors</p>
+                        <p><strong>Error Messages:</strong></p>
+                        <ul>
+                            <li><code>thread 'main' panicked at 'index out of bounds'</code></li>
+                            <li><code>called `Result::unwrap()` on an `Err` value</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Replace unwrap() with proper error handling:</strong>
+                                <div class="code-block">
+                                    <pre><code>// Instead of:
+let value = risky_operation().unwrap();
+
+// Use:
+let value = match risky_operation() {
+    Ok(v) => v,
+    Err(e) => {
+        eprintln!("Operation failed: {}", e);
+        return Err(e.into());
+    }
+};
+
+// Or use the ? operator:
+let value = risky_operation()?;</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Enable panic hooks:</strong>
+                                <div class="code-block">
+                                    <pre><code>use std::panic;
+
+fn main() {
+    panic::set_hook(Box::new(|panic_info| {
+        eprintln!("🔥 Panic occurred!");
+        
+        if let Some(location) = panic_info.location() {
+            eprintln!("📍 Location: {}:{}:{}", 
+                location.file(), 
+                location.line(), 
+                location.column()
+            );
+        }
+        
+        if let Some(message) = panic_info.payload().downcast_ref::&lt;String&gt;() {
+            eprintln!("💬 Message: {}", message);
+        }
+    }));
+    
+    // Your main code here
+}</code></pre>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="performance-issues">
+                <h3>🚀 Performance Issues</h3>
+
+                <div class="problem-solution">
+                    <h4>❌ High CPU usage</h4>
+                    <div class="solution">
+                        <h5>🔧 Optimization techniques:</h5>
+                        <ol>
+                            <li><strong>Implement update throttling:</strong>
+                                <div class="code-block">
+                                    <pre><code>use std::time::{Duration, Instant};
+
+struct ThrottledUpdater {
+    last_update: Instant,
+    update_interval: Duration,
+}
+
+impl ThrottledUpdater {
+    fn new(fps: u32) -> Self {
+        Self {
+            last_update: Instant::now(),
+            update_interval: Duration::from_nanos(1_000_000_000 / fps as u64),
+        }
+    }
+    
+    fn should_update(&mut self) -> bool {
+        let now = Instant::now();
+        if now.duration_since(self.last_update) >= self.update_interval {
+            self.last_update = now;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+// Usage:
+let mut updater = ThrottledUpdater::new(60); // 60 FPS
+
+loop {
+    if updater.should_update() {
+        // Perform expensive operations
+        update_player_data();
+        update_overlay();
+    }
+    
+    tokio::time::sleep(Duration::from_millis(1)).await;
+}</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Cache frequently accessed data:</strong>
+                                <div class="code-block">
+                                    <pre><code>use std::collections::HashMap;
+use std::time::Instant;
+
+struct MemoryCache&lt;T&gt; {
+    cache: HashMap&lt;u64, (Instant, T)&gt;,
+    ttl: Duration,
+}
+
+impl&lt;T: Clone&gt; MemoryCache&lt;T&gt; {
+    fn get_or_compute&lt;F&gt;(&mut self, key: u64, compute: F) -> T
+    where 
+        F: FnOnce() -> T 
+    {
+        let now = Instant::now();
+        
+        if let Some((timestamp, value)) = self.cache.get(&key) {
+            if now.duration_since(*timestamp) &lt; self.ttl {
+                return value.clone();
+            }
+        }
+        
+        let value = compute();
+        self.cache.insert(key, (now, value.clone()));
+        value
+    }
+}</code></pre>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="problem-solution">
+                    <h4>❌ Memory leaks</h4>
+                    <div class="solution">
+                        <h5>🔧 Detection and prevention:</h5>
+                        <ol>
+                            <li><strong>Monitor memory usage:</strong>
+                                <div class="code-block">
+                                    <pre><code>use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+struct TrackingAllocator;
+
+static ALLOCATED: AtomicUsize = AtomicUsize::new(0);
+
+unsafe impl GlobalAlloc for TrackingAllocator {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let ret = System.alloc(layout);
+        if !ret.is_null() {
+            ALLOCATED.fetch_add(layout.size(), Ordering::SeqCst);
+        }
+        ret
+    }
+
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        System.dealloc(ptr, layout);
+        ALLOCATED.fetch_sub(layout.size(), Ordering::SeqCst);
+    }
+}
+
+#[global_allocator]
+static GLOBAL: TrackingAllocator = TrackingAllocator;
+
+// Check memory usage
+println!("Allocated: {} bytes", ALLOCATED.load(Ordering::SeqCst));</code></pre>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="memory-problems">
+                <h3>🧠 Memory Access Problems</h3>
+
+                <div class="problem-solution">
+                    <h4>❌ "Invalid memory read" or stale data</h4>
+                    <div class="solution">
+                        <h5>🔧 Solutions:</h5>
+                        <ol>
+                            <li><strong>Implement address validation:</strong>
+                                <div class="code-block">
+                                    <pre><code>fn is_valid_address(handle: &CS2Handle, address: u64) -> bool {
+    // Check basic address validity
+    if address == 0 || address &lt; 0x10000 {
+        return false;
+    }
+    
+    // Try to read a single byte to test accessibility
+    handle.read_sized::&lt;u8&gt;(address).is_ok()
+}
+
+// Usage before reading data
+if is_valid_address(&handle, player_base) {
+    let health = handle.read_sized::&lt;u32&gt;(player_base + 0x334)?;
+    println!("Player health: {}", health);
+} else {
+    println!("Invalid player address: 0x{:X}", player_base);
+}</code></pre>
+                                </div>
+                            </li>
+                            <li><strong>Handle CS2 updates:</strong>
+                                <p>Game updates can change memory layouts. Always verify your offsets after CS2 updates.</p>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="debugging-tools">
+                <h3>🔍 Debugging Tools and Techniques</h3>
+
+                <h4>Memory Debugging</h4>
+                <div class="code-block">
+                    <pre><code># Install debugging tools
+cargo install cargo-expand    # Expand macros
+cargo install cargo-asm      # View assembly output
+cargo install cargo-profiler # Performance profiling
+
+# Use debugging features
+cargo expand                 # See macro expansions
+cargo asm --bin controller --rust --target-feature +sse2 main
+</code></pre>
+                </div>
+
+                <h4>Process Monitoring</h4>
+                <div class="code-block">
+                    <pre><code># Monitor CS2 process
+# PowerShell script to monitor CS2
+while ($true) {
+    $cs2 = Get-Process -Name "cs2" -ErrorAction SilentlyContinue
+    if ($cs2) {
+        Write-Host "CS2 PID: $($cs2.Id), Memory: $([math]::Round($cs2.WorkingSet64/1MB, 2)) MB"
+    } else {
+        Write-Host "CS2 not running"
+    }
+    Start-Sleep -Seconds 2
+}</code></pre>
+                </div>
+
+                <h4>Log Analysis</h4>
+                <div class="code-block">
+                    <pre><code>// Comprehensive logging setup
+use log::{info, warn, error, debug};
+use env_logger::Builder;
+use std::io::Write;
+
+fn init_logging() {
+    Builder::from_default_env()
+        .format(|buf, record| {
+            writeln!(buf,
+                "{} [{}] - {}",
+                chrono::Local::now().format("%Y-%m-%d %H:%M:%S"),
+                record.level(),
+                record.args()
+            )
+        })
+        .init();
+}
+
+// Usage in your application
+fn main() {
+    init_logging();
+    
+    info!("Application starting");
+    debug!("Attempting to connect to CS2");
+    
+    match CS2Handle::create(false) {
+        Ok(handle) => {
+            info!("Successfully connected to CS2");
+            debug!("Process ID: {:?}", handle.process_id());
+        }
+        Err(e) => {
+            error!("Failed to connect to CS2: {}", e);
+        }
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="faq">
+                <h3>❓ Frequently Asked Questions</h3>
+
+                <div class="faq-item">
+                    <h4>Q: Why does my application work sometimes but not others?</h4>
+                    <p><strong>A:</strong> This usually indicates timing issues. CS2's memory layout can change between game states (menu vs. in-game), or your application might be trying to access data before it's fully loaded. Implement proper wait logic and validation.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>Q: Can I use this framework with other Source 2 games?</h4>
+                    <p><strong>A:</strong> The core concepts are similar, but memory offsets and structures will be different. You'd need to analyze the specific game's memory layout and update the offsets accordingly.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>Q: How do I know if my offsets are outdated?</h4>
+                    <p><strong>A:</strong> Signs include: reading obviously incorrect values (e.g., health = 4294967295), frequent access violations, or data that doesn't change when it should. Always verify offsets after game updates.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>Q: Is it safe to use this framework online?</h4>
+                    <p><strong>A:</strong> This framework is designed for educational purposes. Using external tools in online games may violate terms of service and could result in account bans. Always check the game's terms of service and your local laws.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>Q: Why is my overlay not appearing?</h4>
+                    <p><strong>A:</strong> Common causes include: incorrect window targeting, overlay running without proper permissions, DirectX initialization failures, or CS2 running in exclusive fullscreen mode. Try windowed or borderless windowed mode.</p>
+                </div>
+            </section>
+
+            <h3>🆘 Getting Help</h3>
+            <div class="help-section">
+                <p>If you're still experiencing issues after trying these solutions:</p>
+                <ul>
+                    <li><strong>Check the logs:</strong> Enable debug logging and look for specific error messages</li>
+                    <li><strong>Search existing issues:</strong> Look through the GitHub issues for similar problems</li>
+                    <li><strong>Provide detailed information:</strong> When reporting issues, include:
+                        <ul>
+                            <li>Your operating system and version</li>
+                            <li>Rust version (<code>rustc --version</code>)</li>
+                            <li>CS2 version and launch options</li>
+                            <li>Complete error messages and stack traces</li>
+                            <li>Steps to reproduce the issue</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <h3>🔗 Related Documentation</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="../getting-started.html">Getting Started Guide</a></li>
+                    <li><a href="../development-setup/index.html">Development Setup</a></li>
+                    <li><a href="../memory-management/index.html">Memory Management Guide</a></li>
+                    <li><a href="../../api/cs2/index.html">CS2 Core API Reference</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getting Started - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="content-section">
+            <h2>🚀 Getting Started with Valthrun-CS2</h2>
+            
+            <p>This guide will help you get up and running with the Valthrun-CS2 framework for CS2 external tool development.</p>
+
+            <h3>📋 Prerequisites</h3>
+            <ul style="margin-left: 2rem; margin-bottom: 2rem;">
+                <li><strong>Rust</strong>: Install the latest stable Rust toolchain from <a href="https://rustup.rs/">rustup.rs</a></li>
+                <li><strong>Windows SDK</strong>: Required for kernel driver development</li>
+                <li><strong>Visual Studio Build Tools</strong>: MSVC compiler toolchain</li>
+                <li><strong>CS2</strong>: Counter-Strike 2 must be installed and accessible</li>
+                <li><strong>Administrator privileges</strong>: Required for kernel driver operations</li>
+            </ul>
+
+            <h3>⚙️ Installation</h3>
+            
+            <h4>1. Clone the Repository</h4>
+            <div class="code-example">git clone https://github.com/valthrun/valthrun-cs2.git
+cd valthrun-cs2</div>
+
+            <h4>2. Install Rust Dependencies</h4>
+            <div class="code-example"># Install stable Rust
+rustup install stable
+rustup default stable
+
+# Install required components
+rustup component add clippy rustfmt</div>
+
+            <h4>3. Build the Project</h4>
+            <div class="code-example"># Build all workspace crates
+cargo build --workspace
+
+# Build release version for production
+cargo build --release --workspace</div>
+
+            <h3>🏃‍♂️ Quick Start Example</h3>
+            
+            <p>Here's a minimal example that connects to CS2 and reads entity information:</p>
+
+            <div class="code-example">use cs2::{CS2Handle, StateEntityList, Module};
+use anyhow::Result;
+use std::sync::Arc;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    // Initialize logging
+    env_logger::init();
+
+    // Create CS2 process handle
+    let handle: Arc<CS2Handle> = CS2Handle::create(false)?;
+    println!("✅ Connected to CS2 process: {}", handle.process_id());
+
+    // Create memory view
+    let memory_view = handle.create_memory_view();
+    println!("✅ Memory view created");
+
+    // Read a simple value from client.dll
+    let client_base = handle.memory_address(Module::Client, 0x0)?;
+    println!("📍 Client.dll base address: 0x{:X}", client_base);
+
+    // Example: Read entity count (simplified)
+    let entity_count: u32 = handle.read_sized(client_base + 0x1000)?;
+    println!("🎯 Entities in memory: {}", entity_count);
+
+    Ok(())
+}</div>
+
+            <h3>🧪 Running Tests</h3>
+            <div class="code-example"># Run all tests
+cargo test --workspace
+
+# Run tests for specific crate
+cargo test -p cs2
+
+# Run tests with output
+cargo test --workspace -- --nocapture</div>
+
+            <h3>🔧 Development Setup</h3>
+
+            <h4>Kernel Driver Setup</h4>
+            <p>For development, you'll need to enable test signing to load unsigned kernel drivers:</p>
+            <div class="code-example"># Enable test signing (requires restart)
+bcdedit /set testsigning on
+
+# Restart your computer
+shutdown /r /t 0</div>
+
+            <h4>IDE Configuration</h4>
+            <p>Recommended VS Code extensions:</p>
+            <ul style="margin-left: 2rem; margin-bottom: 2rem;">
+                <li><strong>rust-analyzer</strong>: Rust language support</li>
+                <li><strong>CodeLLDB</strong>: Debugging support</li>
+                <li><strong>Better TOML</strong>: Cargo.toml syntax highlighting</li>
+                <li><strong>Error Lens</strong>: Inline error display</li>
+            </ul>
+
+            <h3>📚 Key Concepts</h3>
+
+            <h4>Process Handle</h4>
+            <p>The <code>CS2Handle</code> is your main interface to the CS2 process:</p>
+            <div class="code-example">// Create handle with metrics disabled
+let handle = CS2Handle::create(false)?;
+
+// Read typed data
+let value: u32 = handle.read_sized(address)?;
+
+// Read arrays
+let mut buffer = [0u8; 1024];
+handle.read_slice(address, &mut buffer)?;</div>
+
+            <h4>Entity System</h4>
+            <p>Access game entities through the entity list:</p>
+            <div class="code-example">// Get entity list from state registry
+let entity_list = states.resolve::<StateEntityList>(())?;
+
+// Iterate entities
+for entity in entity_list.entities() {
+    if let Ok(entity_ptr) = entity.entity_ptr::<()>() {
+        // Process entity...
+    }
+}</div>
+
+            <h4>Memory Safety</h4>
+            <p>Always handle memory operations safely:</p>
+            <div class="code-example">// ✅ Good: Handle errors properly
+match handle.read_sized::<u32>(address) {
+    Ok(value) => println!("Value: {}", value),
+    Err(e) => eprintln!("Failed to read memory: {}", e),
+}
+
+// ✅ Good: Validate addresses
+if let Some(offset) = handle.module_address(Module::Client, address) {
+    // Address is within client.dll bounds
+}</div>
+
+            <h3>⚠️ Important Notes</h3>
+
+            <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 1.5rem; margin: 2rem 0;">
+                <h4 style="color: #856404; margin-top: 0;">Security Considerations</h4>
+                <ul style="color: #856404; margin-left: 1.5rem;">
+                    <li><strong>Educational Use Only</strong>: This framework is for learning purposes</li>
+                    <li><strong>Terms of Service</strong>: Ensure compliance with CS2's terms of service</li>
+                    <li><strong>Anti-Cheat Risk</strong>: External tools may be detected by VAC</li>
+                    <li><strong>Responsible Use</strong>: Use ethically and responsibly</li>
+                </ul>
+            </div>
+
+            <h3>🆘 Troubleshooting</h3>
+
+            <h4>Common Issues</h4>
+            <ul style="margin-left: 2rem;">
+                <li><strong>Driver not loading</strong>: Ensure test signing is enabled and you have admin privileges</li>
+                <li><strong>CS2 not found</strong>: Make sure CS2 is running and accessible</li>
+                <li><strong>Memory access errors</strong>: Check that addresses are valid and within expected ranges</li>
+                <li><strong>Build failures</strong>: Ensure all dependencies are installed and up to date</li>
+            </ul>
+
+            <h4>Getting Help</h4>
+            <ul style="margin-left: 2rem;">
+                <li><strong>Documentation</strong>: Check the <a href="../../target/doc/cs2/index.html">API documentation</a></li>
+                <li><strong>Examples</strong>: Review example code in the <code>examples/</code> directory</li>
+                <li><strong>Issues</strong>: Report bugs on the project's GitHub repository</li>
+            </ul>
+
+            <h3>🔗 Next Steps</h3>
+            <p>Now that you have the basics set up, explore these areas:</p>
+            <ul style="margin-left: 2rem;">
+                <li><a href="../../target/doc/cs2/index.html">CS2 Core API</a> - Deep dive into the CS2 interface</li>
+                <li><a href="../../target/doc/controller/index.html">Controller System</a> - Learn about enhancement development</li>
+                <li><a href="../../target/doc/overlay/index.html">Overlay Rendering</a> - Create visual overlays</li>
+                <li><a href="../examples/basic-examples.html">Code Examples</a> - Practical implementation examples</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

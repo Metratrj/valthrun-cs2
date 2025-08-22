@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Development Setup Guide - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <link rel="stylesheet" href="../../assets/responsive.css">
+    <script src="../../assets/navigation.js" defer></script>
+    <script src="../../assets/mobile.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../../index.html">Home</a>
+                <a href="../../api/index.html">API</a>
+                <a href="../getting-started.html" class="active">Guides</a>
+                <a href="../../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> > 
+            <a href="../getting-started.html">Guides</a> > 
+            <span>Development Setup</span>
+        </div>
+
+        <div class="content-section">
+            <h2>🛠️ Complete Development Setup Guide</h2>
+            <p>Step-by-step guide to setting up a complete development environment for Valthrun-CS2 projects.</p>
+
+            <div class="guide-nav">
+                <ul>
+                    <li><a href="#prerequisites">Prerequisites</a></li>
+                    <li><a href="#rust-setup">Rust Environment</a></li>
+                    <li><a href="#project-setup">Project Setup</a></li>
+                    <li><a href="#ide-config">IDE Configuration</a></li>
+                    <li><a href="#build-tools">Build Tools</a></li>
+                    <li><a href="#debugging">Debugging Setup</a></li>
+                    <li><a href="#testing">Testing Framework</a></li>
+                    <li><a href="#documentation">Documentation Tools</a></li>
+                </ul>
+            </div>
+
+            <section id="prerequisites">
+                <h3>📋 Prerequisites and System Requirements</h3>
+
+                <h4>Operating System</h4>
+                <ul>
+                    <li><strong>Windows 10/11 (Recommended)</strong> - Primary development platform</li>
+                    <li><strong>Windows 7/8.1</strong> - Limited support</li>
+                    <li><strong>Linux</strong> - For radar server development only</li>
+                </ul>
+
+                <h4>Hardware Requirements</h4>
+                <div class="requirement-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Minimum</th>
+                                <th>Recommended</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CPU</td>
+                                <td>Intel i5-4th gen / AMD FX-6300</td>
+                                <td>Intel i7-8th gen / AMD Ryzen 5 3600</td>
+                            </tr>
+                            <tr>
+                                <td>RAM</td>
+                                <td>8 GB</td>
+                                <td>16 GB or more</td>
+                            </tr>
+                            <tr>
+                                <td>Storage</td>
+                                <td>2 GB free space</td>
+                                <td>SSD with 10 GB free space</td>
+                            </tr>
+                            <tr>
+                                <td>GPU</td>
+                                <td>DirectX 11 compatible</td>
+                                <td>DirectX 12 compatible</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4>Required Software</h4>
+                <ul>
+                    <li>Git (latest version)</li>
+                    <li>Visual Studio Code or CLion/IntelliJ IDEA</li>
+                    <li>Windows SDK (for Windows development)</li>
+                    <li>Node.js 16+ (for radar web development)</li>
+                </ul>
+            </section>
+
+            <section id="rust-setup">
+                <h3>🦀 Rust Environment Setup</h3>
+
+                <h4>Installing Rust</h4>
+                <div class="code-block">
+                    <pre><code># Download and install Rust via rustup
+# Visit https://rustup.rs/ or run:
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# On Windows, download rustup-init.exe and run it
+
+# Verify installation
+rustc --version
+cargo --version</code></pre>
+                </div>
+
+                <h4>Configuring Rust Toolchain</h4>
+                <div class="code-block">
+                    <pre><code># Install nightly toolchain for advanced features
+rustup toolchain install nightly-2024-10-21
+rustup default nightly-2024-10-21
+
+# Add required components
+rustup component add rustfmt
+rustup component add clippy
+rustup component add rust-src
+
+# For cross-compilation (optional)
+rustup target add x86_64-pc-windows-gnu
+rustup target add i686-pc-windows-msvc</code></pre>
+                </div>
+
+                <h4>Rust Configuration</h4>
+                <p>Create a global cargo config at <code>~/.cargo/config.toml</code>:</p>
+                <div class="code-block">
+                    <pre><code>[build]
+# Use faster linker on Windows
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[net]
+# Configure for corporate networks if needed
+# git-fetch-with-cli = true</code></pre>
+                </div>
+            </section>
+
+            <section id="project-setup">
+                <h3>📁 Project Setup and Repository</h3>
+
+                <h4>Cloning the Repository</h4>
+                <div class="code-block">
+                    <pre><code># Clone the main repository
+git clone https://github.com/valthrun/cs2.git valthrun-cs2
+cd valthrun-cs2
+
+# Initialize submodules
+git submodule update --init --recursive
+
+# Create your development branch
+git checkout -b feature/my-development
+
+# Verify workspace structure
+cargo check</code></pre>
+                </div>
+
+                <h4>Workspace Structure</h4>
+                <div class="code-block">
+                    <pre><code>valthrun-cs2/
+├── Cargo.toml              # Workspace configuration
+├── cs2/                    # Core CS2 interface
+├── controller/             # Enhancement controller
+├── overlay/                # Rendering overlay
+├── radar/                  # Radar system
+│   ├── client-standalone/  # Radar client
+│   ├── server-standalone/  # Radar server
+│   └── web/               # Web interface
+├── utils/                  # Shared utilities
+├── docs/                   # Documentation
+├── docs-generator/         # Documentation generator
+├── docs-website/           # Website content
+├── docs-website-builder/   # Website builder
+└── docs-testing/          # Testing framework</code></pre>
+                </div>
+
+                <h4>Building the Project</h4>
+                <div class="code-block">
+                    <pre><code># Build all workspace members
+cargo build
+
+# Build specific components
+cargo build --bin controller
+cargo build --bin radar-client-standalone
+cargo build --bin radar-server-standalone
+
+# Build in release mode for performance
+cargo build --release
+
+# Run tests
+cargo test
+
+# Check code formatting
+cargo fmt --check
+
+# Run linter
+cargo clippy</code></pre>
+                </div>
+            </section>
+
+            <section id="ide-config">
+                <h3>💻 IDE Configuration</h3>
+
+                <h4>Visual Studio Code Setup</h4>
+                <p>Install the following extensions:</p>
+                <ul>
+                    <li><strong>rust-analyzer</strong> - Primary Rust language support</li>
+                    <li><strong>CodeLLDB</strong> - Debugger support</li>
+                    <li><strong>crates</strong> - Cargo.toml dependency management</li>
+                    <li><strong>Even Better TOML</strong> - Configuration file support</li>
+                    <li><strong>Error Lens</strong> - Inline error display</li>
+                </ul>
+
+                <h4>VS Code Configuration</h4>
+                <p>Create <code>.vscode/settings.json</code>:</p>
+                <div class="code-block">
+                    <pre><code>{
+    "rust-analyzer.cargo.buildScripts.enable": true,
+    "rust-analyzer.check.command": "clippy",
+    "rust-analyzer.completion.addCallArgumentSnippets": true,
+    "rust-analyzer.completion.addCallParenthesis": true,
+    "rust-analyzer.imports.granularity.group": "module",
+    "rust-analyzer.imports.prefix": "crate",
+    "editor.formatOnSave": true,
+    "[rust]": {
+        "editor.defaultFormatter": "rust-lang.rust-analyzer",
+        "editor.formatOnSave": true
+    },
+    "files.exclude": {
+        "**/target": true,
+        "**/.git": true
+    }
+}</code></pre>
+                </div>
+
+                <h4>Debug Configuration</h4>
+                <p>Create <code>.vscode/launch.json</code>:</p>
+                <div class="code-block">
+                    <pre><code>{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Controller",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/target/debug/controller.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug Radar Client",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/target/debug/radar-client-standalone.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}</code></pre>
+                </div>
+
+                <h4>CLion/IntelliJ IDEA Setup</h4>
+                <ul>
+                    <li>Install the <strong>Rust</strong> plugin</li>
+                    <li>Configure Rust toolchain in Settings > Languages & Frameworks > Rust</li>
+                    <li>Set up Cargo project structure recognition</li>
+                    <li>Configure code formatting to use rustfmt</li>
+                </ul>
+            </section>
+
+            <section id="build-tools">
+                <h3>🔧 Build Tools and Scripts</h3>
+
+                <h4>Development Scripts</h4>
+                <p>Create useful development scripts in the project root:</p>
+
+                <h5>build-all.cmd (Windows)</h5>
+                <div class="code-block">
+                    <pre><code>@echo off
+echo Building all Valthrun-CS2 components...
+
+echo.
+echo [1/4] Building CS2 Core...
+cargo build --package cs2 || exit /b 1
+
+echo.
+echo [2/4] Building Controller...
+cargo build --bin controller || exit /b 1
+
+echo.
+echo [3/4] Building Radar System...
+cargo build --bin radar-client-standalone || exit /b 1
+cargo build --bin radar-server-standalone || exit /b 1
+
+echo.
+echo [4/4] Building Documentation Tools...
+cargo build --bin docs-generator || exit /b 1
+cargo build --bin docs-website-builder || exit /b 1
+
+echo.
+echo ✅ All components built successfully!
+pause</code></pre>
+                </div>
+
+                <h5>test-all.cmd</h5>
+                <div class="code-block">
+                    <pre><code>@echo off
+echo Running comprehensive test suite...
+
+echo.
+echo [1/3] Running unit tests...
+cargo test || exit /b 1
+
+echo.
+echo [2/3] Running integration tests...
+cargo test --test integration || exit /b 1
+
+echo.
+echo [3/3] Running clippy lints...
+cargo clippy -- -D warnings || exit /b 1
+
+echo.
+echo ✅ All tests passed!
+pause</code></pre>
+                </div>
+
+                <h4>Make Configuration</h4>
+                <p>Create a <code>Makefile</code> for cross-platform builds:</p>
+                <div class="code-block">
+                    <pre><code>.PHONY: build test clean docs
+
+# Default target
+all: build test
+
+# Build all components
+build:
+	cargo build --workspace
+
+# Build in release mode
+release:
+	cargo build --workspace --release
+
+# Run all tests
+test:
+	cargo test --workspace
+	cargo clippy --workspace -- -D warnings
+
+# Clean build artifacts
+clean:
+	cargo clean
+	rm -rf docs-dist/
+
+# Generate documentation
+docs:
+	cargo doc --workspace --no-deps
+	cargo run --bin docs-generator
+	cargo run --bin docs-website-builder
+
+# Development server
+serve:
+	cargo run --bin docs-website-builder -- --serve
+
+# Format code
+fmt:
+	cargo fmt --all
+
+# Install development dependencies
+dev-deps:
+	cargo install cargo-watch
+	cargo install cargo-audit
+	cargo install cargo-outdated</code></pre>
+                </div>
+            </section>
+
+            <section id="debugging">
+                <h3>🐛 Debugging Setup and Techniques</h3>
+
+                <h4>Environment Variables</h4>
+                <div class="code-block">
+                    <pre><code># Enable debug logging
+set RUST_LOG=debug
+
+# Enable backtraces
+set RUST_BACKTRACE=1
+
+# For full backtraces
+set RUST_BACKTRACE=full
+
+# Valthrun-specific debugging
+set VALTHRUN_DEBUG=1
+set VALTHRUN_LOG_LEVEL=trace</code></pre>
+                </div>
+
+                <h4>Debugging Memory Issues</h4>
+                <div class="code-block">
+                    <pre><code># Run with address sanitizer (nightly only)
+cargo +nightly build -Z build-std --target x86_64-pc-windows-msvc
+set RUSTFLAGS=-Zsanitizer=address
+
+# Run with Valgrind on Linux
+valgrind --tool=memcheck ./target/debug/radar-server-standalone
+
+# Windows: Use Application Verifier
+# Enable heap verification in Application Verifier</code></pre>
+                </div>
+
+                <h4>Performance Profiling</h4>
+                <div class="code-block">
+                    <pre><code># Install profiling tools
+cargo install cargo-profiler
+cargo install flamegraph
+
+# Profile with perf (Linux)
+cargo build --release
+perf record --call-graph=dwarf ./target/release/controller
+perf report
+
+# Generate flame graphs
+cargo flamegraph --bin controller</code></pre>
+                </div>
+            </section>
+
+            <section id="testing">
+                <h3>🧪 Testing Framework Setup</h3>
+
+                <h4>Unit Testing</h4>
+                <div class="code-block">
+                    <pre><code># Run specific tests
+cargo test test_name
+
+# Run tests with output
+cargo test -- --nocapture
+
+# Run tests in specific package
+cargo test --package cs2
+
+# Run only integration tests
+cargo test --test integration_tests</code></pre>
+                </div>
+
+                <h4>Integration Testing</h4>
+                <p>Create <code>tests/integration_test.rs</code>:</p>
+                <div class="code-block">
+                    <pre><code>use cs2::CS2Handle;
+use std::time::Duration;
+
+#[tokio::test]
+async fn test_cs2_connection() {
+    // Skip if CS2 is not running
+    if std::env::var("SKIP_CS2_TESTS").is_ok() {
+        return;
+    }
+
+    let handle = CS2Handle::create(false);
+    assert!(handle.is_ok(), "Should connect to CS2 if running");
+}
+
+#[test]
+fn test_memory_calculations() {
+    // Test offset calculations and memory operations
+    // These tests don't require CS2 to be running
+}</code></pre>
+                </div>
+
+                <h4>Continuous Integration Testing</h4>
+                <div class="code-block">
+                    <pre><code># .github/workflows/test.yml snippet
+name: Test Suite
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions-rs/toolchain@v1
+        with:
+          toolchain: nightly-2024-10-21
+      
+      - name: Run tests
+        run: |
+          cargo test --workspace
+        env:
+          SKIP_CS2_TESTS: 1  # Skip CS2-dependent tests in CI</code></pre>
+                </div>
+            </section>
+
+            <section id="documentation">
+                <h3>📚 Documentation Tools Setup</h3>
+
+                <h4>Building Documentation Locally</h4>
+                <div class="code-block">
+                    <pre><code># Generate Rust documentation
+cargo doc --workspace --no-deps --open
+
+# Build enhanced documentation
+cargo run --bin docs-generator -- \
+    --workspace-root . \
+    --output-dir ./generated-docs \
+    --enhance-cs2
+
+# Build documentation website
+cargo run --bin docs-website-builder -- \
+    --config docs-website-builder/config.toml \
+    --output-dir docs-dist \
+    --serve</code></pre>
+                </div>
+
+                <h4>Documentation Development Server</h4>
+                <div class="code-block">
+                    <pre><code># Install live-reload server
+npm install -g live-server
+
+# Serve documentation with auto-reload
+cd docs-dist
+live-server --port=8080 --open=/index.html
+
+# Or use Python's built-in server
+python -m http.server 8080</code></pre>
+                </div>
+            </section>
+
+            <h3>✅ Verification Checklist</h3>
+            <div class="checklist">
+                <ul>
+                    <li><input type="checkbox" disabled> Rust toolchain installed and working</li>
+                    <li><input type="checkbox" disabled> Project builds without errors</li>
+                    <li><input type="checkbox" disabled> Tests pass successfully</li>
+                    <li><input type="checkbox" disabled> IDE configured with proper extensions</li>
+                    <li><input type="checkbox" disabled> Debugging setup functional</li>
+                    <li><input type="checkbox" disabled> Documentation builds correctly</li>
+                    <li><input type="checkbox" disabled> Git hooks and formatting configured</li>
+                </ul>
+            </div>
+
+            <h3>🔗 Related Documentation</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="../getting-started.html">Getting Started Guide</a></li>
+                    <li><a href="../architecture/index.html">Architecture Overview</a></li>
+                    <li><a href="../../api/cs2/index.html">CS2 Core API</a></li>
+                    <li><a href="../../examples/basic-examples.html">Code Examples</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
