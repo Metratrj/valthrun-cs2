@@ -7,6 +7,32 @@ use serde::{
 #[derive(Clone, Debug)]
 pub struct HotKey(pub imgui::Key);
 
+impl HotKey {
+    /// Edit the hotkey in the UI
+    pub fn ui_edit(&mut self, ui: &imgui::Ui) -> bool {
+        let key_name = format!("{:?}", self.0);
+        ui.text(&key_name);
+        ui.same_line();
+        
+        if ui.small_button("Change") {
+            // In a full implementation, you'd open a key capture dialog
+            // For the boilerplate, we'll just show this is where the logic goes
+            ui.open_popup("change_key");
+        }
+        
+        let changed = false;
+        ui.popup("change_key", || {
+            ui.text("Key changing not implemented in boilerplate");
+            ui.text("Add key capture logic here");
+            if ui.button("Close") {
+                ui.close_current_popup();
+            }
+        });
+        
+        changed
+    }
+}
+
 impl From<imgui::Key> for HotKey {
     fn from(value: imgui::Key) -> Self {
         Self(value)

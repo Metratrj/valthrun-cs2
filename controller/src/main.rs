@@ -25,7 +25,6 @@ use anyhow::Context;
 use clap::Parser;
 use cs2::{
     CS2Handle,
-    ConVars,
     InterfaceError,
     StateBuildInfo,
     StateCS2Handle,
@@ -33,7 +32,8 @@ use cs2::{
 };
 use enhancements::{
     Enhancement,
-    GrenadeHelper,
+    ExampleEnhancement,
+    TemplateEnhancement,
 };
 use imgui::{
     Condition,
@@ -57,29 +57,20 @@ use settings::{
     load_app_settings,
     AppSettings,
     SettingsUI,
+    save_app_settings,
+    HotKey,
 };
 use tokio::runtime;
-use utils::show_critical_error;
+use utils::{
+    show_critical_error,
+    TextWithShadowUi,
+};
 use utils_state::StateRegistry;
 use view::ViewController;
 use windows::Win32::UI::Shell::IsUserAnAdmin;
+use winver::version_info;
 
-use crate::{
-    enhancements::{
-        sniper_crosshair::SniperCrosshair,
-        AntiAimPunsh,
-        BombInfoIndicator,
-        PlayerESP,
-        SpectatorsListIndicator,
-        TriggerBot,
-    },
-    settings::{
-        save_app_settings,
-        HotKey,
-    },
-    utils::TextWithShadowUi,
-    winver::version_info,
-};
+
 
 mod dialog;
 mod enhancements;
@@ -293,7 +284,8 @@ impl Application {
 
         if self.settings_visible {
             let mut settings_ui = self.settings_ui.borrow_mut();
-            settings_ui.render(self, ui, unicode_text)
+            let _settings_changed = settings_ui.render(self, ui, unicode_text);
+            // In a full implementation, you'd handle settings_changed here
         }
 
         {
@@ -537,12 +529,6 @@ fn real_main(args: &AppArgs) -> anyhow::Result<()> {
         log::info!("CS2 schema (offsets) loaded.");
     }
 
-    let cvars = ConVars::new(&app_state).context("cvars")?;
-    let cvar_sensitivity = cvars
-        .find_cvar("sensitivity")
-        .context("cvar ensitivity")?
-        .context("missing cvar sensitivity")?;
-
     log::debug!("Initialize overlay");
     let app_fonts: AppFonts = Default::default();
     let overlay_options = OverlayOptions {
@@ -606,13 +592,8 @@ fn real_main(args: &AppArgs) -> anyhow::Result<()> {
         cs2: cs2.clone(),
 
         enhancements: vec![
-            Rc::new(RefCell::new(AntiAimPunsh::new(cvar_sensitivity))),
-            Rc::new(RefCell::new(PlayerESP::new())),
-            Rc::new(RefCell::new(SpectatorsListIndicator::new())),
-            Rc::new(RefCell::new(BombInfoIndicator::new())),
-            Rc::new(RefCell::new(TriggerBot::new())),
-            Rc::new(RefCell::new(GrenadeHelper::new())),
-            Rc::new(RefCell::new(SniperCrosshair::new())),
+            Rc::new(RefCell::new(ExampleEnhancement::new())),
+            Rc::new(RefCell::new(TemplateEnhancement::new())),
         ],
 
         last_total_read_calls: 0,
