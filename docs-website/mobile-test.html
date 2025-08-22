@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Responsiveness Test - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../assets/variables.css">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="stylesheet" href="../assets/responsive.css">
+    <script src="../assets/navigation.js" defer></script>
+    <script src="../assets/mobile.js" defer></script>
+    <script src="../assets/mermaid-integration.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../api/index.html">API</a>
+                <a href="../guides/getting-started.html">Guides</a>
+                <a href="../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="content-section">
+            <h2>📱 Mobile Responsiveness Test Suite</h2>
+            <p>This page tests all mobile responsive features and enhancements.</p>
+
+            <h3>🎯 Touch Targets Test</h3>
+            <div class="touch-test-section">
+                <p>All interactive elements should be at least 44px × 44px for easy tapping:</p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0;">
+                    <button class="btn">Primary Button</button>
+                    <button class="btn btn-secondary">Secondary Button</button>
+                    <a href="#" class="quick-link">Quick Link</a>
+                </div>
+                <div id="touch-feedback"></div>
+            </div>
+
+            <h3>📐 Responsive Layout Test</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Card 1</h4>
+                    <p>This card should stack on mobile and display in a grid on larger screens.</p>
+                </div>
+                <div class="component-card">
+                    <h4>Card 2</h4>
+                    <p>Touch interactions should provide visual feedback.</p>
+                </div>
+                <div class="component-card">
+                    <h4>Card 3</h4>
+                    <p>Text should remain readable at all viewport sizes.</p>
+                </div>
+            </div>
+
+            <h3>📊 Interactive Content Test</h3>
+            <div class="mermaid">
+flowchart TD
+    A[Mobile Device] --> B[Touch Input]
+    B --> C[Navigation]
+    B --> D[Interactions]
+    C --> E[Sidebar]
+    C --> F[Menu]
+    D --> G[Buttons]
+    D --> H[Forms]
+    
+    style A fill:#667eea,stroke:#333,stroke-width:2px,color:#fff
+    style B fill:#28a745,stroke:#333,stroke-width:2px,color:#fff
+            </div>
+
+            <h3>📝 Form Input Test</h3>
+            <form style="max-width: 400px; margin: 1rem 0;">
+                <div style="margin-bottom: 1rem;">
+                    <label for="email">Email (should not zoom on iOS):</label>
+                    <input type="email" id="email" name="email" placeholder="test@example.com" style="width: 100%; margin-top: 0.5rem;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="search">Search (optimized input mode):</label>
+                    <input type="search" id="search" name="search" placeholder="Search documentation..." style="width: 100%; margin-top: 0.5rem;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="message">Message:</label>
+                    <textarea id="message" name="message" rows="3" placeholder="Enter your message..." style="width: 100%; margin-top: 0.5rem;"></textarea>
+                </div>
+                <button type="submit" class="btn">Submit Form</button>
+            </form>
+
+            <h3>📜 Scrollable Content Test</h3>
+            <p>The following code block should show scroll indicators on mobile:</p>
+            <div class="code-example" style="white-space: nowrap;">
+use cs2::{CS2Handle, StateEntityList, StateLocalPlayerController, StateBombController, StateMapController};
+
+async fn comprehensive_game_state_reader() -> anyhow::Result<()> {
+    let handle = CS2Handle::create(false)?;
+    let entity_list = StateEntityList::create(&handle, ())?;
+    let local_player = StateLocalPlayerController::create(&handle, ())?;
+    let bomb_controller = StateBombController::create(&handle, ())?;
+    let map_controller = StateMapController::create(&handle, ())?;
+    
+    loop {
+        // Read all game state information
+        for (index, entity) in entity_list.entities().iter().enumerate() {
+            if let Ok(player_ptr) = entity.entity_ptr::<()>() {
+                // Process player entity...
+            }
+        }
+        
+        tokio::time::sleep(Duration::from_millis(16)).await; // 60 FPS
+    }
+}
+            </div>
+
+            <h3>📋 Table Responsiveness Test</h3>
+            <div class="table-responsive">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Function</th>
+                            <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Description</th>
+                            <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Performance</th>
+                            <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Memory Usage</th>
+                            <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Thread Safety</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;"><code>get_entity_list()</code></td>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;">Retrieves the main entity list</td>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;">O(1)</td>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;">~8KB</td>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;">Read-only safe</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;"><code>read_player_data()</code></td>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;">Reads player entity information</td>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;">~50ns</td>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;">Minimal</td>
+                            <td style="padding: 0.75rem; border: 1px solid #dee2e6;">Concurrent safe</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>🔄 Pull-to-Refresh Test</h3>
+            <div style="padding: 2rem; background: #f8f9fa; border-radius: 8px; margin: 1rem 0;">
+                <p><strong>Mobile only:</strong> Pull down from the top of the page to test pull-to-refresh functionality.</p>
+                <p>You should see a refresh indicator when pulling down more than 100px from the top.</p>
+            </div>
+
+            <h3>📏 Viewport Test</h3>
+            <div id="viewport-info" style="background: #e9ecef; padding: 1rem; border-radius: 8px; font-family: monospace;">
+                <p>Viewport Information:</p>
+                <div id="viewport-details"></div>
+            </div>
+
+            <h3>✅ Feature Test Results</h3>
+            <div id="test-results" style="margin: 2rem 0;">
+                <p>🔄 Running mobile responsiveness tests...</p>
+                <ul id="test-list" style="margin-top: 1rem;"></ul>
+            </div>
+
+            <script>
+                // Mobile responsiveness test suite
+                document.addEventListener('DOMContentLoaded', function() {
+                    const testResults = document.getElementById('test-list');
+                    const viewportDetails = document.getElementById('viewport-details');
+                    const touchFeedback = document.getElementById('touch-feedback');
+                    
+                    // Viewport information
+                    function updateViewportInfo() {
+                        const info = {
+                            width: window.innerWidth,
+                            height: window.innerHeight,
+                            devicePixelRatio: window.devicePixelRatio || 1,
+                            orientation: window.orientation || 0,
+                            userAgent: navigator.userAgent.substring(0, 50) + '...'
+                        };
+                        
+                        viewportDetails.innerHTML = Object.entries(info)
+                            .map(([key, value]) => `<div>${key}: ${value}</div>`)
+                            .join('');
+                    }
+                    
+                    updateViewportInfo();
+                    window.addEventListener('resize', updateViewportInfo);
+                    window.addEventListener('orientationchange', () => {
+                        setTimeout(updateViewportInfo, 100);
+                    });
+                    
+                    // Touch test
+                    let touchCount = 0;
+                    document.addEventListener('touchstart', () => {
+                        touchCount++;
+                        touchFeedback.innerHTML = `<p>✅ Touch events working (${touchCount} touches detected)</p>`;
+                    });
+                    
+                    // Run test suite
+                    const tests = [
+                        {
+                            name: 'CSS Variables Loaded',
+                            test: () => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() !== ''
+                        },
+                        {
+                            name: 'Mobile Navigation Available',
+                            test: () => !!document.querySelector('.mobile-nav-toggle')
+                        },
+                        {
+                            name: 'Responsive CSS Loaded',
+                            test: () => window.innerWidth <= 768 ? 
+                                getComputedStyle(document.body).getPropertyValue('overflow-x') !== 'scroll' : true
+                        },
+                        {
+                            name: 'Touch Events Supported',
+                            test: () => 'ontouchstart' in window
+                        },
+                        {
+                            name: 'Sidebar Backdrop Created',
+                            test: () => !!document.querySelector('.sidebar-backdrop')
+                        },
+                        {
+                            name: 'Smooth Scrolling Supported',
+                            test: () => CSS.supports('scroll-behavior', 'smooth')
+                        },
+                        {
+                            name: 'Intersection Observer Available',
+                            test: () => 'IntersectionObserver' in window
+                        },
+                        {
+                            name: 'Mobile Enhancements Loaded',
+                            test: () => !!window.mobileEnhancements
+                        },
+                        {
+                            name: 'Mermaid Integration Ready',
+                            test: () => !!window.mermaidIntegration
+                        },
+                        {
+                            name: 'Scroll-to-top Button Created',
+                            test: () => !!document.querySelector('.scroll-to-top')
+                        }
+                    ];
+                    
+                    let passedTests = 0;
+                    tests.forEach(test => {
+                        const result = test.test();
+                        const li = document.createElement('li');
+                        li.innerHTML = `${result ? '✅' : '❌'} ${test.name}`;
+                        li.style.color = result ? 'green' : 'red';
+                        testResults.appendChild(li);
+                        if (result) passedTests++;
+                    });
+                    
+                    const summary = document.createElement('p');
+                    summary.innerHTML = `<strong>Test Summary: ${passedTests}/${tests.length} tests passed</strong>`;
+                    summary.style.marginTop = '1rem';
+                    summary.style.fontWeight = 'bold';
+                    summary.style.color = passedTests === tests.length ? 'green' : 'orange';
+                    document.getElementById('test-results').appendChild(summary);
+                });
+            </script>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

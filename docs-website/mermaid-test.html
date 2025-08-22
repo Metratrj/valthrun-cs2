@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mermaid Test - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../assets/variables.css">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="stylesheet" href="../assets/responsive.css">
+    <script src="../assets/navigation.js" defer></script>
+    <script src="../assets/mermaid-integration.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../api/index.html">API</a>
+                <a href="../guides/getting-started.html">Guides</a>
+                <a href="../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="content-section">
+            <h2>🧪 Mermaid Integration Test</h2>
+            <p>This page tests the Mermaid.js integration for rendering interactive diagrams.</p>
+
+            <h3>📊 Simple Flowchart</h3>
+            <div class="mermaid">
+flowchart TD
+    A[CS2 Game Process] --> B[Memory Reader]
+    B --> C[Schema Parser]
+    C --> D[Entity System]
+    D --> E[Enhancement Layer]
+    E --> F[Visual Output]
+    
+    style A fill:#667eea,stroke:#333,stroke-width:2px,color:#fff
+    style F fill:#28a745,stroke:#333,stroke-width:2px,color:#fff
+            </div>
+
+            <h3>🏗️ System Architecture</h3>
+            <div class="mermaid">
+graph TB
+    subgraph Core["Core Layer"]
+        CS2[CS2 Module]
+        State[State Utils]
+        Schema[Schema System]
+    end
+    
+    subgraph Framework["Framework Layer"]
+        Controller[Controller]
+        Overlay[Overlay]
+        Radar[Radar System]
+    end
+    
+    subgraph Apps["Application Layer"]
+        ControllerApp[Controller App]
+        RadarClient[Radar Client]
+        WebUI[Web Interface]
+    end
+    
+    Core --> Framework
+    Framework --> Apps
+    
+    style Core fill:#ffd700,stroke:#333,stroke-width:2px,color:#000
+    style Framework fill:#667eea,stroke:#333,stroke-width:2px,color:#fff
+    style Apps fill:#28a745,stroke:#333,stroke-width:2px,color:#fff
+            </div>
+
+            <h3>🔄 Sequence Diagram</h3>
+            <div class="mermaid">
+sequenceDiagram
+    participant App as Application
+    participant CS2 as CS2 Handle
+    participant Mem as Memory
+    participant Game as CS2 Process
+    
+    App->>CS2: create_handle()
+    CS2->>Mem: attach_process()
+    Mem->>Game: establish_connection()
+    Game-->>Mem: connection_established
+    Mem-->>CS2: process_attached
+    CS2-->>App: handle_ready
+    
+    loop Entity Reading
+        App->>CS2: get_entity_list()
+        CS2->>Mem: read_memory(address)
+        Mem->>Game: read_process_memory()
+        Game-->>Mem: entity_data
+        Mem-->>CS2: parsed_entities
+        CS2-->>App: entity_list
+    end
+            </div>
+
+            <h3>✅ Test Results</h3>
+            <div id="test-results">
+                <p>🔄 Initializing Mermaid integration tests...</p>
+            </div>
+
+            <script>
+                // Test script to verify Mermaid integration
+                document.addEventListener('DOMContentLoaded', function() {
+                    const resultsDiv = document.getElementById('test-results');
+                    
+                    // Check if Mermaid integration is loaded
+                    setTimeout(() => {
+                        if (window.mermaidIntegration) {
+                            resultsDiv.innerHTML = `
+                                <p>✅ Mermaid integration loaded successfully!</p>
+                                <p>📊 Found ${document.querySelectorAll('.mermaid').length} diagrams on this page</p>
+                                <p>🎯 Interactive controls should be available on rendered diagrams</p>
+                            `;
+                        } else {
+                            resultsDiv.innerHTML = `
+                                <p>❌ Mermaid integration not loaded</p>
+                                <p>🔧 Check console for errors</p>
+                            `;
+                        }
+                    }, 2000);
+                });
+            </script>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
