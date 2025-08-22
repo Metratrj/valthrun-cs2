@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="assets/variables.css">
+    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="assets/responsive.css">
+    <script src="assets/navigation.js" defer></script>
+    <script src="assets/mobile.js" defer></script>
+    <script src="assets/mermaid-integration.js" defer></script>
+    <script src="assets/validator.js" defer></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .nav-brand h1 {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 300;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .stat {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            min-width: 120px;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .feature-card h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        .feature-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            text-decoration: none;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            color: #333;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .quick-start {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .quick-start h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .code-example {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Monaco', 'Cascadia Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .architecture-overview {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .architecture-overview h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .architecture-diagram {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-family: monospace;
+            white-space: pre-line;
+            color: #495057;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.1);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            opacity: 0.8;
+        }
+
+        .api-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .api-link {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .api-link:hover {
+            background: white;
+            transform: translateX(5px);
+            text-decoration: none;
+            color: #333;
+        }
+
+        .api-link h4 {
+            margin-bottom: 0.5rem;
+            color: #667eea;
+        }
+
+        .api-link p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>Valthrun-CS2 Documentation</h1>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Welcome to Valthrun-CS2</h1>
+            <p>Comprehensive documentation for the external CS2 enhancement framework</p>
+            
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-number">18+</span>
+                    <span class="stat-label">Crates</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">100+</span>
+                    <span class="stat-label">Modules</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">1000+</span>
+                    <span class="stat-label">Items</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">95%+</span>
+                    <span class="stat-label">Documented</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>🎯 CS2 Core Interface</h3>
+                <p>Enhanced documentation for the core CS2 interface with memory layouts, entity relationships, and performance metrics.</p>
+                <a href="../target/doc/cs2/index.html" class="btn">Explore CS2 API</a>
+            </div>
+                <p>Enhanced documentation for the core CS2 interface with memory layouts, entity relationships, and performance metrics.</p>
+                <a href="../target/doc/cs2/index.html" class="btn">Explore CS2 API</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>🎨 Overlay System</h3>
+                <p>DirectX, OpenGL, and Vulkan rendering capabilities for creating visual overlays.</p>
+                <a href="../target/doc/overlay/index.html" class="btn">View Overlay Docs</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>🎮 Controller</h3>
+                <p>Main application logic for enhancements, settings management, and user interaction.</p>
+                <a href="../target/doc/controller/index.html" class="btn">See Controller API</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>📡 Radar System</h3>
+                <p>Networked radar for sharing game data with web clients and external tools.</p>
+                <a href="../target/doc/radar_client/index.html" class="btn">Radar Documentation</a>
+            </div>
+        </div>
+
+        <div class="quick-start">
+            <h2>🚀 Quick Start</h2>
+            <p>Get started with Valthrun-CS2 in just a few lines of code:</p>
+            <div class="code-example">use cs2::{CS2Handle, StateCS2Memory, StateEntityList};
+use anyhow::Result;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    // Create CS2 process handle
+    let handle = CS2Handle::create(false)?;
+    
+    // Initialize memory view
+    let memory = handle.create_memory_view();
+    
+    // Access entity list
+    let entity_list = StateEntityList::create(&states, ())?;
+    
+    // Iterate through entities
+    for entity in entity_list.entities() {
+        if let Ok(handle) = entity.handle::<()>() {
+            println!("Entity index: {}", handle.get_entity_index());
+        }
+    }
+    
+    Ok(())
+}</div>
+            <p>
+                <a href="../target/doc/cs2/index.html" class="btn btn-primary">View Full API Documentation</a>
+                <a href="#examples" class="btn btn-secondary">See More Examples</a>
+            </p>
+        </div>
+
+        <div class="architecture-overview">
+            <h2>🏗️ Architecture Overview</h2>
+            <div class="mermaid">
+flowchart TD
+    A[CS2 Application Layer] --> B[Controller]
+    A --> C[CS2 Interface Core]
+    A --> D[Overlay System]
+    A --> E[Radar System]
+    
+    B --> B1[Enhancements]
+    B --> B2[Settings]
+    B --> B3[View System]
+    
+    C --> C1[Handle - Process Management]
+    C --> C2[Entity System]
+    C --> C3[State Management]
+    C --> C4[Schema Definitions]
+    
+    D --> D1[DirectX Renderer]
+    D --> D2[OpenGL Renderer]
+    D --> D3[Vulkan Renderer]
+    
+    E --> E1[Client - Data Publisher]
+    E --> E2[Server - Data Aggregator]
+    E --> E3[Web Interface]
+    
+    style A fill:#667eea,stroke:#333,stroke-width:3px,color:#fff
+    style B fill:#28a745,stroke:#333,stroke-width:2px,color:#fff
+    style C fill:#ffc107,stroke:#333,stroke-width:2px,color:#000
+    style D fill:#dc3545,stroke:#333,stroke-width:2px,color:#fff
+    style E fill:#6f42c1,stroke:#333,stroke-width:2px,color:#fff
+            </div>
+            <p>Valthrun-CS2 follows a modular architecture with clear separation between kernel-level memory access, game state interpretation, overlay rendering, and network communication.</p>
+        </div>
+
+        <div class="api-links">
+            <a href="../target/doc/cs2/index.html" class="api-link">
+                <h4>CS2 Core</h4>
+                <p>Process handle, entity management, memory access, and schema definitions</p>
+            </a>
+            
+            <a href="../target/doc/controller/index.html" class="api-link">
+                <h4>Controller</h4>
+                <p>Main application logic, enhancements, and user interface management</p>
+            </a>
+            
+            <a href="../target/doc/overlay/index.html" class="api-link">
+                <h4>Overlay</h4>
+                <p>Cross-platform rendering system with DirectX, OpenGL, and Vulkan support</p>
+            </a>
+            
+            <a href="../target/doc/radar_client/index.html" class="api-link">
+                <h4>Radar Client</h4>
+                <p>Network client for sharing live game data with external radar systems</p>
+            </a>
+            
+            <a href="../target/doc/radar_server/index.html" class="api-link">
+                <h4>Radar Server</h4>
+                <p>Server infrastructure for aggregating and distributing radar data</p>
+            </a>
+            
+            <a href="../target/doc/radar_shared/index.html" class="api-link">
+                <h4>Radar Shared</h4>
+                <p>Common types and protocols shared between radar client and server</p>
+            </a>
+            
+            <a href="../target/doc/cs2_schema_generated/index.html" class="api-link">
+                <h4>CS2 Schema</h4>
+                <p>Auto-generated bindings for CS2 internal data structures</p>
+            </a>
+            
+            <a href="../target/doc/utils_state/index.html" class="api-link">
+                <h4>State Utils</h4>
+                <p>State management utilities for caching and synchronization</p>
+            </a>
+        </div>
+
+        <div class="quick-start">
+            <h2 id="examples">📖 Examples & Guides</h2>
+            <p>Learn how to use Valthrun-CS2 with practical examples:</p>
+            
+            <h3>Entity System</h3>
+            <div class="code-example">// Find all player entities
+let players = entity_list.entities_of_class(&reference_player)?;
+
+for player_identity in players {
+    let player_ptr = player_identity.entity_ptr::<PlayerPawn>()?;
+    // Access player data...
+}</div>
+
+            <h3>Memory Operations</h3>
+            <div class="code-example">// Read typed data from CS2 memory
+let handle = CS2Handle::create(false)?;
+let client_addr = handle.memory_address(Module::Client, 0x1000)?;
+
+let health: u32 = handle.read_sized(client_addr)?;
+let position: [f32; 3] = handle.read_sized(client_addr + 0x100)?;</div>
+
+            <h3>Signature Resolution</h3>
+            <div class="code-example">// Resolve dynamic offsets using signatures
+let entity_list_addr = handle.resolve_signature(
+    Module::Client, 
+    &ENTITY_LIST_SIGNATURE
+)?;
+
+println!("EntityList found at: 0x{:X}", entity_list_addr);</div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Open source educational project.</p>
+                <p>Generated comprehensive documentation with enhanced CS2 module coverage</p>
+                <p>⚠️ For educational purposes only. Use responsibly and in compliance with applicable terms of service.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
