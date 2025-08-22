@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{name}} - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="../index.html">Valthrun-CS2 Documentation</a>
+        </div>
+        <div class="nav-search">
+            <input type="search" id="search-input" placeholder="Search documentation...">
+        </div>
+    </nav>
+
+    <div class="container">
+        <main class="content">
+            <div class="item-page">
+                <div class="item-header">
+                    <h1>{{name}}</h1>
+                    <div class="item-meta">
+                        <span class="item-kind {{kind}}">{{kind}}</span>
+                        <span class="item-visibility {{visibility}}">{{visibility}}</span>
+                        <span class="item-location">{{location.file}}:{{location.line}}</span>
+                    </div>
+                </div>
+
+                {{#if documentation}}
+                <div class="item-documentation">
+                    {{{documentation}}}
+                </div>
+                {{/if}}
+
+                {{#if signature}}
+                <div class="item-signature">
+                    <h2>Signature</h2>
+                    <pre><code class="language-rust">{{signature}}</code></pre>
+                </div>
+                {{/if}}
+
+                {{#if memory_layout}}
+                <div class="memory-layout">
+                    <h2>Memory Layout</h2>
+                    <div class="layout-diagram">
+                        {{{memory_layout.diagram}}}
+                    </div>
+                    <div class="layout-details">
+                        <p>Total size: {{memory_layout.total_size}} bytes</p>
+                        <p>Alignment: {{memory_layout.alignment}} bytes</p>
+                    </div>
+                </div>
+                {{/if}}
+
+                {{#if performance}}
+                <div class="performance-info">
+                    <h2>Performance</h2>
+                    <ul>
+                        <li>Time complexity: {{performance.time_complexity}}</li>
+                        <li>Space complexity: {{performance.space_complexity}}</li>
+                        <li>Typical performance: {{performance.typical_performance}}</li>
+                    </ul>
+                    {{#if performance.performance_notes}}
+                    <h3>Notes</h3>
+                    <ul>
+                        {{#each performance.performance_notes}}
+                        <li>{{this}}</li>
+                        {{/each}}
+                    </ul>
+                    {{/if}}
+                </div>
+                {{/if}}
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/search.js"></script>
+    <script src="../assets/highlight.js"></script>
+</body>
+</html>

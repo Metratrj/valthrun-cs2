@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{name}} - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="../index.html">Valthrun-CS2 Documentation</a>
+        </div>
+        <div class="nav-search">
+            <input type="search" id="search-input" placeholder="Search documentation...">
+        </div>
+    </nav>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>{{name}}</h3>
+                <ul>
+                    {{#each modules}}
+                    <li><a href="{{name}}.html">{{name}}</a></li>
+                    {{/each}}
+                </ul>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div class="crate-header">
+                <h1>{{name}}</h1>
+                <p class="version">v{{version}}</p>
+                {{#if description}}
+                <p class="description">{{description}}</p>
+                {{/if}}
+            </div>
+
+            {{#if documentation}}
+            <div class="documentation">
+                {{{documentation}}}
+            </div>
+            {{/if}}
+
+            <div class="modules-section">
+                <h2>Modules</h2>
+                <div class="module-grid">
+                    {{#each modules}}
+                    <div class="module-card">
+                        <h3><a href="{{name}}.html">{{name}}</a></h3>
+                        {{#if documentation}}
+                        <p>{{documentation}}</p>
+                        {{/if}}
+                        <div class="module-stats">
+                            <span>{{items.length}} items</span>
+                        </div>
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
+
+            {{#if examples}}
+            <div class="examples-section">
+                <h2>Examples</h2>
+                <ul class="examples-list">
+                    {{#each examples}}
+                    <li>
+                        <a href="../examples/{{name}}.html">{{name}}</a>
+                        {{#if description}}
+                        <p>{{description}}</p>
+                        {{/if}}
+                    </li>
+                    {{/each}}
+                </ul>
+            </div>
+            {{/if}}
+        </main>
+    </div>
+
+    <script src="../assets/search.js"></script>
+    <script src="../assets/highlight.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Valthrun-CS2 Documentation</h1>
+        </div>
+        <div class="nav-search">
+            <input type="search" id="search-input" placeholder="Search documentation...">
+        </div>
+    </nav>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>API Reference</h3>
+                <ul>
+                    {{#each crates}}
+                    <li><a href="api/{{name}}/index.html">{{name}}</a></li>
+                    {{/each}}
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Guides</h3>
+                <ul>
+                    <li><a href="guides/getting-started.html">Getting Started</a></li>
+                    <li><a href="guides/cs2-internals.html">CS2 Internals</a></li>
+                    <li><a href="guides/enhancement-dev.html">Enhancement Development</a></li>
+                    <li><a href="guides/architecture.html">Architecture</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Examples</h3>
+                <ul>
+                    <li><a href="examples/basic-player-counter.html">Basic Player Counter</a></li>
+                    <li><a href="examples/entity-iteration.html">Entity Iteration</a></li>
+                    <li><a href="examples/overlay-rendering.html">Overlay Rendering</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div class="hero">
+                <h1>Welcome to Valthrun-CS2 Documentation</h1>
+                <p>Comprehensive documentation for the Valthrun-CS2 external CS2 enhancement framework</p>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-number">{{statistics.total_crates}}</span>
+                        <span class="stat-label">Crates</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{{statistics.total_modules}}</span>
+                        <span class="stat-label">Modules</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{{statistics.total_items}}</span>
+                        <span class="stat-label">Items</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{{statistics.documentation_coverage}}%</span>
+                        <span class="stat-label">Documented</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🎯 CS2 Module</h3>
+                    <p>Enhanced documentation for the core CS2 interface with memory layouts, entity relationships, and performance metrics.</p>
+                    <a href="api/cs2/index.html" class="btn">Explore CS2 API</a>
+                </div>
+
+                <div class="feature-card">
+                    <h3>🎨 Overlay System</h3>
+                    <p>DirectX, OpenGL, and Vulkan rendering capabilities for creating visual overlays.</p>
+                    <a href="api/overlay/index.html" class="btn">View Overlay Docs</a>
+                </div>
+
+                <div class="feature-card">
+                    <h3>🎮 Controller</h3>
+                    <p>Main application logic for enhancements, settings management, and user interaction.</p>
+                    <a href="api/controller/index.html" class="btn">See Controller API</a>
+                </div>
+
+                <div class="feature-card">
+                    <h3>📡 Radar System</h3>
+                    <p>Networked radar for sharing game data with web clients and external tools.</p>
+                    <a href="api/radar-client/index.html" class="btn">Radar Documentation</a>
+                </div>
+            </div>
+
+            <div class="quick-start">
+                <h2>Quick Start</h2>
+                <div class="code-example">
+                    <pre><code class="language-rust">
+use cs2::{StateCS2Memory, EntityList};
+use anyhow::Result;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    // Initialize CS2 memory interface
+    let cs2_memory = StateCS2Memory::new()?;
+    
+    // Get entity list
+    let entity_list = cs2_memory.get_entity_list()?;
+    
+    // Iterate through entities
+    for entity in entity_list.iter() {
+        if let Some(player) = entity.as_player()? {
+            println!("Player: {} at {:?}", 
+                player.name()?, 
+                player.position()?
+            );
+        }
+    }
+    
+    Ok(())
+}
+                    </code></pre>
+                </div>
+                <p>
+                    <a href="guides/getting-started.html" class="btn btn-primary">Full Getting Started Guide</a>
+                    <a href="examples/basic-player-counter.html" class="btn btn-secondary">See More Examples</a>
+                </p>
+            </div>
+
+            <div class="architecture-overview">
+                <h2>Architecture Overview</h2>
+                <div class="architecture-diagram">
+                    <img src="assets/architecture-diagram.svg" alt="Valthrun-CS2 Architecture" />
+                </div>
+                <p>Valthrun-CS2 follows a modular architecture with clear separation between kernel-level memory access, game state interpretation, overlay rendering, and network communication.</p>
+                <a href="guides/architecture.html" class="btn">Learn More About Architecture</a>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 Valthrun Contributors. Open source educational project.</p>
+            <p>Generated on {{generation_date}} | Documentation coverage: {{statistics.documentation_coverage}}%</p>
+        </div>
+    </footer>
+
+    <script src="assets/search.js"></script>
+    <script src="assets/highlight.js"></script>
+</body>
+</html>
