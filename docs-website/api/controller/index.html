@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controller Module - Valthrun-CS2 API</title>
+    <link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../../index.html">Home</a>
+                <a href="../index.html">API</a>
+                <a href="../../guides/getting-started.html">Guides</a>
+                <a href="../../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> > <a href="../index.html">API</a> > <span>Controller</span>
+        </div>
+
+        <div class="content-section">
+            <div class="module-header-enhanced">
+                <h2>🎮 Controller Module</h2>
+                <div class="module-badges">
+                    <span class="badge core">Enhancement System</span>
+                    <span class="badge stable">Stable API</span>
+                </div>
+            </div>
+            
+            <p class="module-description">
+                The Controller module provides the enhancement framework for CS2, including ESP (Wallhack), Trigger Bot, 
+                visual overlays, and settings management. This is the main interface between the CS2 core and user-facing features.
+            </p>
+
+            <div class="quick-access">
+                <h3>🚀 Quick Access</h3>
+                <div class="quick-links">
+                    <a href="#features" class="quick-link">Features</a>
+                    <a href="#esp-system" class="quick-link">ESP System</a>
+                    <a href="#trigger-bot" class="quick-link">Trigger Bot</a>
+                    <a href="#settings" class="quick-link">Settings</a>
+                    <a href="../../../target/doc/controller/index.html" class="quick-link external">Rust Docs ↗</a>
+                </div>
+            </div>
+
+            <h3 id="features">✨ Core Features</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>ESP (Extra Sensory Perception)</h4>
+                    <p>Advanced wallhack system with player information display and customizable rendering.</p>
+                    <div class="component-features">
+                        <span class="feature">Player ESP</span>
+                        <span class="feature">Health Bars</span>
+                        <span class="feature">Weapon Display</span>
+                        <span class="feature">Distance Info</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Trigger Bot</h4>
+                    <p>Automated shooting assistance with configurable delays and target validation.</p>
+                    <div class="component-features">
+                        <span class="feature">Enemy Detection</span>
+                        <span class="feature">Crosshair Tracking</span>
+                        <span class="feature">Configurable Delay</span>
+                        <span class="feature">Team Check</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Settings Management</h4>
+                    <p>Comprehensive configuration system with persistence and runtime updates.</p>
+                    <div class="component-features">
+                        <span class="feature">JSON Config</span>
+                        <span class="feature">Hot Reload</span>
+                        <span class="feature">Validation</span>
+                        <span class="feature">Profiles</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>UI System</h4>
+                    <p>Modern immediate-mode GUI with responsive design and customization options.</p>
+                    <div class="component-features">
+                        <span class="feature">ImGui Integration</span>
+                        <span class="feature">Custom Widgets</span>
+                        <span class="feature">Theming</span>
+                        <span class="feature">Input Handling</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 id="esp-system">👁️ ESP System</h3>
+            <div class="code-example">
+use controller::settings::ESPSettings;
+
+let esp_config = ESPSettings {
+    enable_player_esp: true,
+    enable_box_esp: true,
+    enable_health_bar: true,
+    enemy_color: [255, 0, 0, 255], // Red
+    teammate_color: [0, 255, 0, 255], // Green
+    max_distance: 1000.0,
+};
+
+controller.update_esp_settings(esp_config)?;
+            </div>
+
+            <h3 id="trigger-bot">🎯 Trigger Bot System</h3>
+            <div class="code-example">
+use controller::trigger::TriggerBot;
+
+let trigger_settings = TriggerSettings {
+    enabled: true,
+    shoot_teammates: false,
+    min_delay: Duration::from_millis(50),
+    max_delay: Duration::from_millis(100),
+};
+
+let mut trigger_bot = TriggerBot::new(trigger_settings);
+trigger_bot.update(&cs2_handle).await?;
+            </div>
+
+            <h3 id="settings">⚙️ Settings Management</h3>
+            <div class="code-example">
+use controller::settings::ControllerSettings;
+
+// Load settings from file
+let settings = ControllerSettings::load_from_file("config.json")?;
+
+// Modify settings
+let mut new_settings = settings.clone();
+new_settings.esp.enable_player_esp = true;
+
+// Save settings
+new_settings.save_to_file("config.json")?;
+            </div>
+
+            <h3>🔗 Related Documentation</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="../../../target/doc/controller/index.html">Complete Controller API Reference</a></li>
+                    <li><a href="../overlay/index.html">Overlay Rendering System</a></li>
+                    <li><a href="../../examples/basic-examples.html">Controller Examples</a></li>
+                    <li><a href="../../guides/getting-started.html">Getting Started Guide</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to API Documentation</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

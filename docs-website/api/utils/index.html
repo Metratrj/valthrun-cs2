@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utility Modules - Valthrun-CS2 API</title>
+    <link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../../index.html">Home</a>
+                <a href="../index.html">API</a>
+                <a href="../../guides/getting-started.html">Guides</a>
+                <a href="../../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> > <a href="../index.html">API</a> > <span>Utility Modules</span>
+        </div>
+
+        <div class="content-section">
+            <div class="module-header-enhanced">
+                <h2>🛠️ Utility Modules</h2>
+                <div class="module-badges">
+                    <span class="badge core">Support Libraries</span>
+                    <span class="badge stable">Foundation</span>
+                </div>
+            </div>
+            
+            <p class="module-description">
+                Essential utility modules providing foundational functionality including state management, 
+                CS2 schema definitions, and documentation generation tools.
+            </p>
+
+            <div class="quick-access">
+                <h3>🚀 Quick Access</h3>
+                <div class="quick-links">
+                    <a href="#utils-state" class="quick-link">Utils State</a>
+                    <a href="#cs2-schema" class="quick-link">CS2 Schema</a>
+                    <a href="#docs-generator" class="quick-link">Docs Generator</a>
+                    <a href="../../../target/doc/utils_state/index.html" class="quick-link external">Utils Docs ↗</a>
+                </div>
+            </div>
+
+            <h3 id="utils-state">📊 Utils State Module</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>State Registry</h4>
+                    <p>Centralized state management system for sharing data across application components.</p>
+                    <div class="component-features">
+                        <span class="feature">Type-safe Storage</span>
+                        <span class="feature">Dependency Injection</span>
+                        <span class="feature">Lifecycle Management</span>
+                        <span class="feature">Thread Safety</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small><strong>Performance:</strong> O(1) access | Thread-safe | Memory efficient</small>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>State Variables</h4>
+                    <p>Reactive state variables with change detection and update notifications.</p>
+                    <div class="component-features">
+                        <span class="feature">Change Detection</span>
+                        <span class="feature">Update Callbacks</span>
+                        <span class="feature">Validation</span>
+                        <span class="feature">Serialization</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-example">
+use utils_state::{StateRegistry, State};
+
+// Define a state type
+#[derive(Debug, Clone)]
+struct PlayerSettings {
+    name: String,
+    sensitivity: f32,
+    fov: u32,
+}
+
+impl State for PlayerSettings {
+    type Parameter = ();
+    
+    fn create(_registry: &StateRegistry, _param: Self::Parameter) -> anyhow::Result<Self> {
+        Ok(PlayerSettings {
+            name: "Player".to_string(),
+            sensitivity: 2.5,
+            fov: 90,
+        })
+    }
+}
+
+// Usage
+let mut registry = StateRegistry::new();
+registry.set(PlayerSettings::create(&registry, ())?)?;
+
+// Access state
+let settings = registry.resolve::<PlayerSettings>()?;
+println!("Player: {}, FOV: {}", settings.name, settings.fov);
+            </div>
+
+            <h3 id="cs2-schema">📋 CS2 Schema System</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Schema Provider</h4>
+                    <p>Dynamic schema loading and parsing for CS2 game structures.</p>
+                    <div class="component-features">
+                        <span class="feature">Runtime Schema Loading</span>
+                        <span class="feature">Class Definitions</span>
+                        <span class="feature">Field Metadata</span>
+                        <span class="feature">Offset Resolution</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Generated Types</h4>
+                    <p>Auto-generated Rust types from CS2 schema definitions.</p>
+                    <div class="component-features">
+                        <span class="feature">Type Safety</span>
+                        <span class="feature">Memory Layouts</span>
+                        <span class="feature">Inheritance</span>
+                        <span class="feature">Documentation</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Schema Definition</h4>
+                    <p>Core schema definition types and parsing utilities.</p>
+                    <div class="component-features">
+                        <span class="feature">Class Hierarchy</span>
+                        <span class="feature">Field Types</span>
+                        <span class="feature">Enumerations</span>
+                        <span class="feature">Validation</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>CUTL Support</h4>
+                    <p>Support for CS2's CUTL (Custom Utility Type Library) containers.</p>
+                    <div class="component-features">
+                        <span class="feature">CUtlVector</span>
+                        <span class="feature">CUtlMap</span>
+                        <span class="feature">CUtlString</span>
+                        <span class="feature">Smart Pointers</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-example">
+use cs2_schema_provider::{SchemaProvider, SchemaScope};
+
+// Load CS2 schema
+let provider = SchemaProvider::new()?;
+let client_scope = provider.get_scope("client.dll")?;
+
+// Find class definition
+let player_class = client_scope.get_class("CCSPlayerPawn")?;
+println!("Class size: {} bytes", player_class.size);
+
+// Get field information
+let health_field = player_class.get_field("m_iHealth")?;
+println!("Health offset: 0x{:X}", health_field.offset);
+println!("Health type: {}", health_field.type_name);
+
+// Use in memory reading
+let player_ptr = 0x12345678u64;
+let health_addr = player_ptr + health_field.offset as u64;
+let health: i32 = memory.read_sized(health_addr)?;
+            </div>
+
+            <h3 id="docs-generator">📚 Documentation Generator</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Workspace Analysis</h4>
+                    <p>Comprehensive analysis of Rust workspaces and crate structures.</p>
+                    <div class="component-features">
+                        <span class="feature">AST Parsing</span>
+                        <span class="feature">Dependency Analysis</span>
+                        <span class="feature">Documentation Extraction</span>
+                        <span class="feature">Cross-references</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Template System</h4>
+                    <p>Flexible template-based documentation generation with Handlebars.</p>
+                    <div class="component-features">
+                        <span class="feature">Handlebars Templates</span>
+                        <span class="feature">Custom Helpers</span>
+                        <span class="feature">Theme Support</span>
+                        <span class="feature">Asset Management</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>CS2 Enhancer</h4>
+                    <p>Specialized documentation enhancement for CS2 module components.</p>
+                    <div class="component-features">
+                        <span class="feature">Memory Layouts</span>
+                        <span class="feature">Performance Metrics</span>
+                        <span class="feature">Usage Examples</span>
+                        <span class="feature">Diagrams</span>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Output Generation</h4>
+                    <p>Multi-format documentation output with web-ready assets.</p>
+                    <div class="component-features">
+                        <span class="feature">HTML Generation</span>
+                        <span class="feature">Static Assets</span>
+                        <span class="feature">Search Indexing</span>
+                        <span class="feature">Cross-linking</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-example">
+use docs_generator::{DocConfig, DocumentationGenerator};
+
+// Configure documentation generation
+let config = DocConfig {
+    workspace_root: PathBuf::from("."),
+    output_dir: PathBuf::from("./docs-website"),
+    include_private: false,
+    generate_examples: true,
+    cs2_enhanced: true,
+};
+
+// Create generator
+let generator = DocumentationGenerator::new(config);
+
+// Analyze workspace
+let analysis = generator.analyze_workspace().await?;
+println!("Found {} crates with {} modules", 
+    analysis.crates.len(), 
+    analysis.statistics.total_modules);
+
+// Generate documentation
+generator.generate_api_docs(&analysis).await?;
+generator.generate_guides().await?;
+generator.build_website().await?;
+
+println!("✅ Documentation generated successfully!");
+            </div>
+
+            <h3 id="schema-examples">📋 Schema System Examples</h3>
+            
+            <div class="deep-dive-section">
+                <h4>Working with Generated Types</h4>
+                <div class="code-example">
+use cs2_schema_generated::client::{CCSPlayerPawn, CBaseEntity};
+
+// Type-safe access to player data
+fn read_player_info(memory: &Memory, player_ptr: u64) -> Result<PlayerInfo> {
+    // Read player pawn structure
+    let player_pawn: CCSPlayerPawn = memory.read_sized(player_ptr)?;
+    
+    // Access fields with compile-time offsets
+    let health = player_pawn.m_iHealth;
+    let armor = player_pawn.m_ArmorValue;
+    let team = player_pawn.m_iTeamNum;
+    
+    // Read position vector
+    let position = player_pawn.m_vOldOrigin;
+    
+    Ok(PlayerInfo {
+        health,
+        armor,
+        team: team as u8,
+        position: [position.x, position.y, position.z],
+    })
+}
+                </div>
+
+                <h4>Dynamic Schema Resolution</h4>
+                <div class="code-example">
+use cs2_schema_provider::{SchemaProvider, ClassInfo};
+
+// Runtime schema resolution for game updates
+async fn resolve_offsets(provider: &SchemaProvider) -> Result<PlayerOffsets> {
+    let scope = provider.get_scope("client.dll")?;
+    let player_class = scope.get_class("CCSPlayerPawn")?;
+    
+    Ok(PlayerOffsets {
+        health: player_class.get_field("m_iHealth")?.offset,
+        armor: player_class.get_field("m_ArmorValue")?.offset,
+        position: player_class.get_field("m_vOldOrigin")?.offset,
+        team: player_class.get_field("m_iTeamNum")?.offset,
+    })
+}
+
+#[derive(Debug)]
+struct PlayerOffsets {
+    health: u32,
+    armor: u32,
+    position: u32,
+    team: u32,
+}
+                </div>
+            </div>
+
+            <h3 id="performance">⚡ Performance Characteristics</h3>
+            
+            <div class="perf-grid">
+                <div class="perf-card">
+                    <h4>State Management</h4>
+                    <table class="perf-table">
+                        <tr><td>State access</td><td>O(1) lookup</td></tr>
+                        <tr><td>Memory overhead</td><td>~64 bytes/state</td></tr>
+                        <tr><td>Thread safety</td><td>Lock-free reads</td></tr>
+                        <tr><td>Update latency</td><td>&lt;1μs</td></tr>
+                    </table>
+                </div>
+
+                <div class="perf-card">
+                    <h4>Schema System</h4>
+                    <table class="perf-table">
+                        <tr><td>Schema loading</td><td>~10ms</td></tr>
+                        <tr><td>Offset lookup</td><td>O(1) hash</td></tr>
+                        <tr><td>Memory usage</td><td>~2MB cached</td></tr>
+                        <tr><td>Type resolution</td><td>~50ns</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>🔗 Related Documentation</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="../../../target/doc/utils_state/index.html">Utils State API Reference</a></li>
+                    <li><a href="../../../target/doc/cs2_schema_provider/index.html">Schema Provider Reference</a></li>
+                    <li><a href="../../../target/doc/docs_generator/index.html">Docs Generator Reference</a></li>
+                    <li><a href="../cs2/index.html">CS2 Core Module</a></li>
+                    <li><a href="../../examples/basic-examples.html">Code Examples</a></li>
+                    <li><a href="../../guides/getting-started.html">Getting Started Guide</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to API Documentation</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

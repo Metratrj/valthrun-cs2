@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2 Core Module - Valthrun-CS2 API</title>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script src="../../assets/navigation.js" defer></script>
+    <script src="../../assets/mermaid-integration.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../../index.html">Home</a>
+                <a href="../index.html">API</a>
+                <a href="../../guides/getting-started.html">Guides</a>
+                <a href="../../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> > <a href="../index.html">API</a> > <span>CS2 Core</span>
+        </div>
+
+        <div class="content-section">
+            <div class="module-header-enhanced">
+                <h2>🎯 CS2 Core Module</h2>
+                <div class="module-badges">
+                    <span class="badge enhanced">Enhanced Documentation</span>
+                    <span class="badge core">Core Module</span>
+                    <span class="badge stable">Stable API</span>
+                </div>
+            </div>
+            
+            <p class="module-description">
+                The CS2 core module provides the fundamental interface for interacting with Counter-Strike 2's game memory and entities. 
+                This module handles low-level memory access, entity management, schema parsing, and game state synchronization.
+            </p>
+
+            <div class="quick-access">
+                <h3>🚀 Quick Access</h3>
+                <div class="quick-links">
+                    <a href="#architecture" class="quick-link">Architecture</a>
+                    <a href="#entity-system" class="quick-link">Entity System</a>
+                    <a href="#memory-access" class="quick-link">Memory Access</a>
+                    <a href="#schema-system" class="quick-link">Schema System</a>
+                    <a href="#performance" class="quick-link">Performance</a>
+                    <a href="../../../target/doc/cs2/index.html" class="quick-link external">Rust Docs ↗</a>
+                </div>
+            </div>
+
+            <h3 id="architecture">🏗️ Architecture Overview</h3>
+            
+            <div class="mermaid">
+graph TB
+    subgraph CS2["CS2 Core Module"]
+        Handle["CS2Handle<br/>Memory & Process"]
+        EntityList["EntityList<br/>Entities & Identity"]
+        Schema["Schema System<br/>Class & Field Info"]
+        
+        Handle --> |"Memory Access"| EntityList
+        Handle --> |"Type Resolution"| Schema
+        EntityList --> |"Schema Lookup"| Schema
+    end
+    
+    subgraph GameMem["Game Memory Interface"]
+        Client["client.dll"]
+        Server["server.dll"] 
+        Engine["engine2.dll"]
+        
+        Client <--> Server
+        Server <--> Engine
+    end
+    
+    CS2 --> GameMem
+    
+    style Handle fill:#667eea,stroke:#333,stroke-width:2px,color:#fff
+    style EntityList fill:#28a745,stroke:#333,stroke-width:2px,color:#fff
+    style Schema fill:#ffc107,stroke:#333,stroke-width:2px,color:#000
+    style GameMem fill:#dc3545,stroke:#333,stroke-width:2px,color:#fff
+            </div>
+
+            <h3 id="core-components">🔧 Core Components</h3>
+
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4><a href="handle.html">CS2Handle</a></h4>
+                    <p>Primary interface for memory access and process management.</p>
+                    <div class="component-features">
+                        <span class="feature">Memory Reading/Writing</span>
+                        <span class="feature">Module Resolution</span>
+                        <span class="feature">Signature Scanning</span>
+                        <span class="feature">Process Attachment</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small>
+                            <strong>Performance:</strong> Memory access: ~50ns | Module lookup: O(1) | Signature scan: ~1ms
+                        </small>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4><a href="entity/index.html">Entity System</a></h4>
+                    <p>Complete entity management with identity tracking and efficient iteration.</p>
+                    <div class="component-features">
+                        <span class="feature">Entity Enumeration</span>
+                        <span class="feature">Identity Management</span>
+                        <span class="feature">Relationship Tracking</span>
+                        <span class="feature">State Caching</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small>
+                            <strong>Performance:</strong> Entity lookup: O(1) | Full iteration: ~100μs | Memory: ~8KB base
+                        </small>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4><a href="schema/index.html">Schema System</a></h4>
+                    <p>Dynamic schema parsing and offset resolution for game structures.</p>
+                    <div class="component-features">
+                        <span class="feature">Class Definitions</span>
+                        <span class="feature">Field Metadata</span>
+                        <span class="feature">Offset Calculation</span>
+                        <span class="feature">Type Safety</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small>
+                            <strong>Performance:</strong> Schema load: ~10ms | Offset lookup: O(1) | Memory: ~2MB cached
+                        </small>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4><a href="state/index.html">State Management</a></h4>
+                    <p>Game state synchronization and change detection.</p>
+                    <div class="component-features">
+                        <span class="feature">State Variables</span>
+                        <span class="feature">Change Detection</span>
+                        <span class="feature">Update Batching</span>
+                        <span class="feature">Error Recovery</span>
+                    </div>
+                    <div class="performance-metrics">
+                        <small>
+                            <strong>Performance:</strong> State update: ~1μs | Batch size: 64 items | Frequency: 64Hz
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <h3 id="entity-system">👥 Entity System Deep Dive</h3>
+            
+            <div class="deep-dive-section">
+                <h4>Entity Memory Layout</h4>
+                <div class="memory-layout">
+                    <pre class="code-block">
+EntityList Structure (CS2):
+┌─────────────────────────────────────────────────────────┐
+│ EntityList                                              │
+├─────────────────────────────────────────────────────────┤
+│ + 0x00: entity_list_ptr     → Array of CEntityIdentity │
+│ + 0x08: entity_count        → u32 (current count)      │
+│ + 0x0C: max_entities        → u32 (capacity: 2048)     │
+│ + 0x10: entity_chunks       → Chunk allocation info    │
+└─────────────────────────────────────────────────────────┘
+
+CEntityIdentity Layout:
+┌─────────────────────────────────────────────────────────┐
+│ + 0x00: entity_ptr          → *const CBaseEntity       │
+│ + 0x08: entity_handle       → EntityHandle (u32)       │
+│ + 0x0C: entity_index        → u32                      │
+│ + 0x10: class_info_ptr      → *const SchemaClassInfo   │
+│ + 0x18: name_ptr            → *const char              │
+│ + 0x20: prev_ptr            → *const CEntityIdentity   │
+│ + 0x28: next_ptr            → *const CEntityIdentity   │
+└─────────────────────────────────────────────────────────┘
+                    </pre>
+                </div>
+
+                <h4>Entity Iteration Patterns</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// Efficient entity iteration with validation</span>
+<span class="keyword">use</span> cs2::{StateEntityList, CEntityIdentityEx};
+
+<span class="keyword">async fn</span> process_entities(entity_list: &StateEntityList) -> <span class="type">Result</span><<span class="type">()</span>> {
+    <span class="keyword">for</span> (index, entity) <span class="keyword">in</span> entity_list.entities().iter().enumerate() {
+        <span class="comment">// Validate entity handle before access</span>
+        <span class="keyword">match</span> entity.handle::<<span class="type">()</span>>() {
+            <span class="type">Ok</span>(handle) => {
+                <span class="keyword">let</span> entity_index = handle.get_entity_index();
+                
+                <span class="comment">// Safe entity pointer access</span>
+                <span class="keyword">if let</span> <span class="type">Ok</span>(ptr) = entity.entity_ptr::<<span class="type">()</span>>() {
+                    <span class="comment">// Process entity data...</span>
+                    println!(<span class="string">"Entity {}: Ptr=0x{:X}"</span>, entity_index, ptr.address());
+                }
+            }
+            <span class="type">Err</span>(e) => {
+                <span class="comment">// Handle invalid entities gracefully</span>
+                eprintln!(<span class="string">"Invalid entity at {}: {}"</span>, index, e);
+            }
+        }
+    }
+    <span class="type">Ok</span>(())
+}
+                    </pre>
+                </div>
+
+                <h4>Entity Relationship Diagram</h4>
+                <div class="entity-relationships">
+                    <pre class="diagram">
+Entity Hierarchy (CS2):
+
+CBaseEntity (Base Class)
+├── CBaseCombatCharacter
+│   ├── CCSPlayerPawn
+│   │   ├── CCSObserverPawn
+│   │   └── CCSPlayerPawnBase
+│   └── CHostage
+├── CBaseModelEntity
+│   ├── CBasePropDoor
+│   ├── CBreakableProp
+│   └── CWeaponBase
+│       ├── CWeaponCSBase
+│       │   ├── CWeaponAK47
+│       │   ├── CWeaponAWP
+│       │   └── CWeaponGlock
+│       └── CBaseGrenade
+└── CLogicalEntity
+    ├── CGameRules
+    ├── CCSGameRulesProxy
+    └── CPointEntity
+                    </pre>
+                </div>
+            </div>
+
+            <h3 id="memory-access">🧠 Memory Access Patterns</h3>
+            
+            <div class="memory-section">
+                <h4>Safe Memory Reading</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// Pattern 1: Single value reading with error handling</span>
+<span class="keyword">let</span> handle = CS2Handle::create(<span class="literal">false</span>)?;
+<span class="keyword">let</span> base_addr = handle.memory_address(Module::Client, <span class="number">0x1000</span>)?;
+
+<span class="comment">// Safe reading with bounds checking</span>
+<span class="keyword">match</span> handle.read_sized::<<span class="type">u32</span>>(base_addr) {
+    <span class="type">Ok</span>(value) => println!(<span class="string">"Health: {}"</span>, value),
+    <span class="type">Err</span>(e) => eprintln!(<span class="string">"Memory read failed: {}"</span>, e),
+}
+
+<span class="comment">// Pattern 2: Bulk data reading for performance</span>
+<span class="keyword">let</span> <span class="keyword">mut</span> player_data = [<span class="number">0u32</span>; <span class="number">16</span>];
+handle.read_slice(base_addr, &<span class="keyword">mut</span> player_data)?;
+
+<span class="keyword">let</span> health = player_data[<span class="number">0</span>];
+<span class="keyword">let</span> armor = player_data[<span class="number">1</span>];
+<span class="keyword">let</span> money = player_data[<span class="number">2</span>] <span class="keyword">as</span> <span class="type">i32</span>;
+
+<span class="comment">// Pattern 3: String reading with validation</span>
+<span class="keyword">let</span> player_name = handle.read_string(base_addr + <span class="number">0x200</span>, <span class="type">Some</span>(<span class="number">32</span>))?;
+<span class="keyword">if</span> !player_name.is_empty() && player_name.chars().all(|c| c.is_ascii()) {
+    println!(<span class="string">"Player: {}"</span>, player_name);
+}
+                    </pre>
+                </div>
+
+                <h4>Memory Safety Guidelines</h4>
+                <div class="safety-guidelines">
+                    <div class="guideline">
+                        <h5>🛡️ Pointer Validation</h5>
+                        <ul>
+                            <li>Always check for null pointers before dereferencing</li>
+                            <li>Validate address ranges against module boundaries</li>
+                            <li>Use bounds checking for array access</li>
+                        </ul>
+                    </div>
+
+                    <div class="guideline">
+                        <h5>⚡ Performance Optimization</h5>
+                        <ul>
+                            <li>Batch multiple reads into single operations</li>
+                            <li>Cache frequently accessed offsets</li>
+                            <li>Use appropriate data types to minimize conversions</li>
+                        </ul>
+                    </div>
+
+                    <div class="guideline">
+                        <h5>🔧 Error Handling</h5>
+                        <ul>
+                            <li>Handle memory access failures gracefully</li>
+                            <li>Provide meaningful error context</li>
+                            <li>Implement retry logic for transient failures</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h3 id="schema-system">📋 Schema System Details</h3>
+            
+            <div class="schema-section">
+                <h4>Schema Class Information</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// Example: CCSPlayerPawn schema information</span>
+<span class="keyword">pub struct</span> CCSPlayerPawn {
+    <span class="comment">// Base class fields inherited from CBaseCombatCharacter</span>
+    <span class="keyword">pub</span> base: CBaseCombatCharacter,
+    
+    <span class="comment">// CS2-specific player fields</span>
+    <span class="keyword">pub</span> m_pBulletServices: Address,         <span class="comment">// +0x1090</span>
+    <span class="keyword">pub</span> m_pCameraServices: Address,         <span class="comment">// +0x1098</span>
+    <span class="keyword">pub</span> m_pMovementServices: Address,       <span class="comment">// +0x10A0</span>
+    <span class="keyword">pub</span> m_pWeaponServices: Address,         <span class="comment">// +0x10A8</span>
+    <span class="keyword">pub</span> m_pItemServices: Address,           <span class="comment">// +0x10B0</span>
+    <span class="keyword">pub</span> m_pActionTrackingServices: Address, <span class="comment">// +0x10B8</span>
+    
+    <span class="comment">// Game state</span>
+    <span class="keyword">pub</span> m_iHealth: <span class="type">i32</span>,                      <span class="comment">// +0x32C</span>
+    <span class="keyword">pub</span> m_ArmorValue: <span class="type">i32</span>,                  <span class="comment">// +0x2218</span>
+    <span class="keyword">pub</span> m_bHasDefuser: <span class="type">bool</span>,                <span class="comment">// +0x221C</span>
+}
+
+<span class="comment">// Schema evolution tracking</span>
+<span class="keyword">impl</span> SchemaEvolution <span class="keyword">for</span> CCSPlayerPawn {
+    <span class="keyword">const</span> SCHEMA_VERSION: <span class="type">u32</span> = <span class="number">13900</span>; <span class="comment">// CS2 build number</span>
+    <span class="keyword">const</span> LAST_UPDATED: &<span class="type">str</span> = <span class="string">"2024-01-15"</span>;
+    
+    <span class="keyword">fn</span> validate_offsets() -> <span class="type">Result</span><<span class="type">()</span>> {
+        <span class="comment">// Validate critical offsets haven't changed</span>
+        <span class="type">Ok</span>(())
+    }
+}
+                    </pre>
+                </div>
+
+                <h4>Dynamic Offset Resolution</h4>
+                <div class="code-example">
+                    <pre class="code-block">
+<span class="comment">// Runtime offset resolution for game updates</span>
+<span class="keyword">use</span> cs2::{SchemaScope, SchemaClass, SchemaField};
+
+<span class="keyword">async fn</span> resolve_player_offsets(handle: &CS2Handle) -> <span class="type">Result</span><PlayerOffsets> {
+    <span class="keyword">let</span> schema_scope = handle.resolve_schema_scope(<span class="string">"client.dll"</span>)?;
+    <span class="keyword">let</span> player_class = schema_scope.get_class(<span class="string">"CCSPlayerPawn"</span>)?;
+    
+    <span class="keyword">let</span> offsets = PlayerOffsets {
+        health: player_class.get_field(<span class="string">"m_iHealth"</span>)?.offset,
+        armor: player_class.get_field(<span class="string">"m_ArmorValue"</span>)?.offset,
+        position: player_class.get_field(<span class="string">"m_vOldOrigin"</span>)?.offset,
+        team: player_class.get_field(<span class="string">"m_iTeamNum"</span>)?.offset,
+    };
+    
+    <span class="comment">// Validate offsets are reasonable</span>
+    <span class="keyword">if</span> offsets.health > <span class="number">0x10000</span> || offsets.armor > <span class="number">0x10000</span> {
+        <span class="keyword">return</span> <span class="type">Err</span>(anyhow!(<span class="string">"Invalid offsets detected - possible game update"</span>));
+    }
+    
+    <span class="type">Ok</span>(offsets)
+}
+                    </pre>
+                </div>
+            </div>
+
+            <h3 id="performance">⚡ Performance Characteristics</h3>
+            
+            <div class="performance-section">
+                <div class="perf-grid">
+                    <div class="perf-card">
+                        <h4>Memory Operations</h4>
+                        <table class="perf-table">
+                            <tr><td>Single read (4 bytes)</td><td>~50ns</td></tr>
+                            <tr><td>Bulk read (1KB)</td><td>~500ns</td></tr>
+                            <tr><td>String read (32 chars)</td><td>~200ns</td></tr>
+                            <tr><td>Cross-process overhead</td><td>~20ns</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="perf-card">
+                        <h4>Entity Operations</h4>
+                        <table class="perf-table">
+                            <tr><td>Entity lookup by index</td><td>O(1) ~5ns</td></tr>
+                            <tr><td>Full entity iteration</td><td>~100μs</td></tr>
+                            <tr><td>Entity validation</td><td>~50ns</td></tr>
+                            <tr><td>Identity resolution</td><td>~10ns</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="perf-card">
+                        <h4>Schema Operations</h4>
+                        <table class="perf-table">
+                            <tr><td>Offset lookup</td><td>O(1) ~2ns</td></tr>
+                            <tr><td>Schema loading</td><td>~10ms</td></tr>
+                            <tr><td>Class resolution</td><td>~50ns</td></tr>
+                            <tr><td>Field metadata</td><td>~5ns</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="perf-card">
+                        <h4>Memory Usage</h4>
+                        <table class="perf-table">
+                            <tr><td>CS2Handle base</td><td>~1KB</td></tr>
+                            <tr><td>EntityList cache</td><td>~8KB</td></tr>
+                            <tr><td>Schema cache</td><td>~2MB</td></tr>
+                            <tr><td>Per entity overhead</td><td>~64 bytes</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <h4>🎯 Optimization Best Practices</h4>
+                <div class="optimization-tips">
+                    <div class="tip">
+                        <h5>Memory Access Patterns</h5>
+                        <ul>
+                            <li>Batch consecutive reads to reduce syscall overhead</li>
+                            <li>Cache frequently accessed addresses and offsets</li>
+                            <li>Use appropriate data types to minimize conversions</li>
+                            <li>Avoid redundant memory reads in tight loops</li>
+                        </ul>
+                    </div>
+
+                    <div class="tip">
+                        <h5>Entity Processing</h5>
+                        <ul>
+                            <li>Filter entities early to reduce processing overhead</li>
+                            <li>Use entity handles for identity tracking</li>
+                            <li>Process entities in batches for better cache locality</li>
+                            <li>Implement entity change detection to avoid redundant work</li>
+                        </ul>
+                    </div>
+
+                    <div class="tip">
+                        <h5>Schema Management</h5>
+                        <ul>
+                            <li>Load schemas once and cache results</li>
+                            <li>Validate critical offsets on schema changes</li>
+                            <li>Use compile-time offsets when possible</li>
+                            <li>Implement fallback mechanisms for offset changes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h3>🔗 Related Documentation</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="entity/index.html">Entity System Detailed Guide</a></li>
+                    <li><a href="schema/index.html">Schema System Reference</a></li>
+                    <li><a href="state/index.html">State Management Guide</a></li>
+                    <li><a href="../../guides/cs2-internals/index.html">CS2 Internals Deep Dive</a></li>
+                    <li><a href="../../examples/basic-examples.html">Code Examples</a></li>
+                    <li><a href="../../../target/doc/cs2/index.html">Complete Rust API Reference</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to API Documentation</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

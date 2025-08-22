@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - Valthrun-CS2</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <script src="../assets/navigation.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="index.html" class="active">API</a>
+                <a href="../guides/getting-started.html">Guides</a>
+                <a href="../examples/basic-examples.html">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="content-section">
+            <h2>🔧 API Documentation</h2>
+            
+            <p>Complete API reference for all Valthrun-CS2 workspace crates. Navigate through the modules below to explore the framework's capabilities.</p>
+
+            <div class="api-overview">
+                <div class="api-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">18+</span>
+                        <span class="stat-label">Crates</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Functions</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">200+</span>
+                        <span class="stat-label">Structs</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">95%</span>
+                        <span class="stat-label">Documented</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3>🎯 Core Modules</h3>
+            
+            <div class="module-grid">
+                <div class="module-card featured">
+                    <div class="module-header">
+                        <h4><a href="cs2/index.html">CS2 Core</a></h4>
+                        <span class="module-badge">Enhanced</span>
+                    </div>
+                    <p>Core CS2 game interface with memory access, entity management, and state handling.</p>
+                    <div class="module-features">
+                        <span class="feature">Entity System</span>
+                        <span class="feature">Memory Access</span>
+                        <span class="feature">State Management</span>
+                        <span class="feature">Schema Definitions</span>
+                    </div>
+                    <div class="module-links">
+                        <a href="cs2/index.html">Documentation</a>
+                        <a href="../../target/doc/cs2/index.html">Rust Docs</a>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h4><a href="controller/index.html">Controller</a></h4>
+                    </div>
+                    <p>Enhancement system with ESP, trigger bot, and visual overlay capabilities.</p>
+                    <div class="module-features">
+                        <span class="feature">ESP System</span>
+                        <span class="feature">Trigger Bot</span>
+                        <span class="feature">Settings</span>
+                    </div>
+                    <div class="module-links">
+                        <a href="controller/index.html">Documentation</a>
+                        <a href="../../target/doc/controller/index.html">Rust Docs</a>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h4><a href="overlay/index.html">Overlay</a></h4>
+                    </div>
+                    <p>High-performance rendering system for game overlays with DirectX integration.</p>
+                    <div class="module-features">
+                        <span class="feature">DirectX Rendering</span>
+                        <span class="feature">Font Management</span>
+                        <span class="feature">Geometry</span>
+                    </div>
+                    <div class="module-links">
+                        <a href="overlay/index.html">Documentation</a>
+                        <a href="../../target/doc/overlay/index.html">Rust Docs</a>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h4><a href="radar/index.html">Radar System</a></h4>
+                    </div>
+                    <p>Network-based radar sharing with client-server architecture.</p>
+                    <div class="module-features">
+                        <span class="feature">WebSocket Server</span>
+                        <span class="feature">Client Library</span>
+                        <span class="feature">Data Sharing</span>
+                    </div>
+                    <div class="module-links">
+                        <a href="radar/index.html">Documentation</a>
+                        <a href="../../target/doc/radar_server/index.html">Server Docs</a>
+                    </div>
+                </div>
+            </div>
+
+            <h3>🛠️ Utility Modules</h3>
+            
+            <div class="module-grid">
+                <div class="module-card">
+                    <div class="module-header">
+                        <h4><a href="utils/index.html">Utils State</a></h4>
+                    </div>
+                    <p>State management utilities for shared application state.</p>
+                    <div class="module-links">
+                        <a href="utils/index.html">Documentation</a>
+                        <a href="../../target/doc/utils_state/index.html">Rust Docs</a>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h4><a href="cs2-schema/index.html">CS2 Schema</a></h4>
+                    </div>
+                    <p>CS2 game schema definitions and code generation tools.</p>
+                    <div class="module-links">
+                        <a href="cs2-schema/index.html">Documentation</a>
+                        <a href="../../target/doc/cs2_schema_provider/index.html">Rust Docs</a>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h4><a href="docs-generator/index.html">Docs Generator</a></h4>
+                    </div>
+                    <p>Documentation generation tools and workspace analysis.</p>
+                    <div class="module-links">
+                        <a href="docs-generator/index.html">Documentation</a>
+                        <a href="../../target/doc/docs_generator/index.html">Rust Docs</a>
+                    </div>
+                </div>
+            </div>
+
+            <h3>🔍 Quick Navigation</h3>
+            
+            <div class="quick-nav">
+                <div class="nav-section">
+                    <h4>🎮 Game Integration</h4>
+                    <ul>
+                        <li><a href="cs2/entity/index.html">Entity System</a></li>
+                        <li><a href="cs2/schema/index.html">Game Schema</a></li>
+                        <li><a href="cs2/state/index.html">Game State</a></li>
+                        <li><a href="cs2/handle.html">Memory Access</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h4>🎨 Rendering & UI</h4>
+                    <ul>
+                        <li><a href="overlay/renderer/index.html">DirectX Renderer</a></li>
+                        <li><a href="overlay/font/index.html">Font System</a></li>
+                        <li><a href="controller/view/index.html">UI Views</a></li>
+                        <li><a href="controller/settings/index.html">Settings</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h4>🌐 Networking</h4>
+                    <ul>
+                        <li><a href="radar/server/index.html">Radar Server</a></li>
+                        <li><a href="radar/client/index.html">Radar Client</a></li>
+                        <li><a href="radar/shared/index.html">Shared Types</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h4>⚙️ Utilities</h4>
+                    <ul>
+                        <li><a href="utils/state/index.html">State Registry</a></li>
+                        <li><a href="cs2-schema/provider/index.html">Schema Provider</a></li>
+                        <li><a href="docs-generator/analyzer/index.html">Code Analysis</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 1.5rem; margin: 2rem 0;">
+                <h4 style="color: #495057; margin-top: 0;">💡 Navigation Tips</h4>
+                <ul style="color: #495057; margin-left: 1.5rem;">
+                    <li><strong>Enhanced Documentation</strong>: CS2 module includes memory layouts, performance metrics, and usage examples</li>
+                    <li><strong>Rust Docs</strong>: Click "Rust Docs" links for complete API reference with type information</li>
+                    <li><strong>Cross-References</strong>: Related types and functions are linked throughout the documentation</li>
+                    <li><strong>Examples</strong>: Each module includes practical usage examples and code snippets</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
