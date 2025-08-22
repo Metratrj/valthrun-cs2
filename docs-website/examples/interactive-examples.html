@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Code Examples - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="stylesheet" href="../assets/responsive.css">
+    <script src="../assets/navigation.js" defer></script>
+    <script src="../assets/mobile.js" defer></script>
+    <style>
+        .interactive-example {
+            margin: 2rem 0;
+            background: #f8f9fa;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .example-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .example-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .example-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-run {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .btn-run:hover {
+            background: #218838;
+        }
+
+        .btn-run:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .example-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 400px;
+        }
+
+        .code-panel {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Fira Code', 'Monaco', 'Cascadia Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            overflow: auto;
+        }
+
+        .code-editor {
+            padding: 1.5rem;
+            min-height: 400px;
+            resize: none;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            font-size: inherit;
+            line-height: inherit;
+            outline: none;
+            width: 100%;
+        }
+
+        .output-panel {
+            background: #fff;
+            border-left: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .output-header {
+            background: #e9ecef;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .output-content {
+            flex: 1;
+            padding: 1rem;
+            overflow: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .output-line {
+            margin-bottom: 0.5rem;
+            padding: 0.25rem 0;
+        }
+
+        .output-success {
+            color: #28a745;
+        }
+
+        .output-error {
+            color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .output-info {
+            color: #007bff;
+        }
+
+        .output-warning {
+            color: #ffc107;
+        }
+
+        .example-tabs {
+            display: flex;
+            background: #e9ecef;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            color: #6c757d;
+            transition: all 0.2s;
+        }
+
+        .tab-button.active {
+            background: #fff;
+            color: #495057;
+            border-bottom: 2px solid #007bff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .variable-inspector {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .inspector-header {
+            background: #e9ecef;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .inspector-content {
+            padding: 0.75rem;
+        }
+
+        .variable-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.25rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .variable-name {
+            font-family: monospace;
+            color: #007bff;
+            font-weight: 600;
+        }
+
+        .variable-value {
+            font-family: monospace;
+            color: #28a745;
+        }
+
+        .memory-visualizer {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            margin: 1rem 0;
+            padding: 1rem;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.25rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .memory-cell {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            padding: 0.25rem;
+            text-align: center;
+            border-radius: 3px;
+        }
+
+        .memory-cell.highlighted {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+
+        .performance-metrics {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1976d2;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .example-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .output-panel {
+                border-left: none;
+                border-top: 1px solid #dee2e6;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../api/index.html">API</a>
+                <a href="../guides/getting-started.html">Guides</a>
+                <a href="basic-examples.html" class="active">Examples</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../index.html">Home</a> > <span>Interactive Examples</span>
+        </div>
+
+        <div class="content-section">
+            <h2>💡 Interactive Code Examples</h2>
+            
+            <p>Experience the Valthrun-CS2 framework through interactive examples. Run code, see results, and understand how each component works in real-time.</p>
+
+            <!-- Example 1: Entity Count -->
+            <div class="interactive-example">
+                <div class="example-header">
+                    <h3 class="example-title">🎯 Player Counter with Entity Analysis</h3>
+                    <div class="example-controls">
+                        <button class="btn-run" onclick="runExample('entity-counter')">▶ Run</button>
+                        <button class="btn-reset" onclick="resetExample('entity-counter')">↻ Reset</button>
+                    </div>
+                </div>
+                <div class="example-content">
+                    <div class="code-panel">
+                        <textarea class="code-editor" id="entity-counter-code">use cs2::{CS2Handle, StateEntityList, CEntityIdentityEx};
+use utils_state::StateRegistry;
+use anyhow::Result;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    println!("🔍 Initializing CS2 connection...");
+    
+    // Create CS2 handle
+    let handle = CS2Handle::create(false)?;
+    println!("✅ Connected to CS2 process");
+    
+    // Set up state registry
+    let mut states = StateRegistry::new();
+    states.set(StateCS2Handle::new(handle.clone()))?;
+    
+    // Initialize entity list
+    let mut entity_list = StateEntityList::create(&states, ())?;
+    entity_list.update(&states)?;
+    
+    println!("📊 Analyzing entities...");
+    
+    let mut player_count = 0;
+    let mut valid_entities = 0;
+    let mut entity_types = std::collections::HashMap::new();
+    
+    for (index, entity) in entity_list.entities().iter().enumerate() {
+        // Validate entity
+        match entity.handle::<()>() {
+            Ok(handle) => {
+                valid_entities += 1;
+                
+                // Check if this looks like a player entity
+                if let Ok(_ptr) = entity.entity_ptr::<()>() {
+                    // Simplified player detection
+                    if index < 64 { // Typical player slot range
+                        player_count += 1;
+                        entity_types.entry("Player").or_insert(0) += 1;
+                    } else {
+                        entity_types.entry("Other").or_insert(0) += 1;
+                    }
+                }
+            }
+            Err(_) => {
+                entity_types.entry("Invalid").or_insert(0) += 1;
+            }
+        }
+    }
+    
+    // Results
+    println!("🎮 Active players: {}", player_count);
+    println!("✅ Valid entities: {}", valid_entities);
+    println!("📦 Total entities: {}", entity_list.entities().len());
+    
+    for (entity_type, count) in entity_types {
+        println!("  → {}: {}", entity_type, count);
+    }
+    
+    Ok(())
+}</textarea>
+                    </div>
+                    <div class="output-panel">
+                        <div class="example-tabs">
+                            <button class="tab-button active" onclick="switchTab('entity-counter', 'output')">Output</button>
+                            <button class="tab-button" onclick="switchTab('entity-counter', 'variables')">Variables</button>
+                            <button class="tab-button" onclick="switchTab('entity-counter', 'performance')">Performance</button>
+                        </div>
+                        <div class="tab-content active" id="entity-counter-output">
+                            <div class="output-header">Console Output</div>
+                            <div class="output-content" id="entity-counter-output-content">
+                                <div class="output-line output-info">Click "Run" to execute the example</div>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="entity-counter-variables">
+                            <div class="variable-inspector">
+                                <div class="inspector-header">Variable Inspector</div>
+                                <div class="inspector-content" id="entity-counter-variables-content">
+                                    <div class="output-line output-info">Run the example to see variable values</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="entity-counter-performance">
+                            <div class="performance-metrics" id="entity-counter-performance-content">
+                                <div class="output-line output-info">Run the example to see performance metrics</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Example 2: Memory Reading -->
+            <div class="interactive-example">
+                <div class="example-header">
+                    <h3 class="example-title">🧠 Advanced Memory Reading with Visualization</h3>
+                    <div class="example-controls">
+                        <button class="btn-run" onclick="runExample('memory-reading')">▶ Run</button>
+                        <button class="btn-reset" onclick="resetExample('memory-reading')">↻ Reset</button>
+                    </div>
+                </div>
+                <div class="example-content">
+                    <div class="code-panel">
+                        <textarea class="code-editor" id="memory-reading-code">use cs2::{CS2Handle, Module};
+use anyhow::Result;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    println!("🔌 Connecting to CS2 memory...");
+    
+    let handle = CS2Handle::create(false)?;
+    println!("✅ Memory access established");
+    
+    // Get base addresses
+    let client_base = handle.resolve_module(Module::Client)?;
+    println!("📍 Client.dll base: 0x{:X}", client_base);
+    
+    // Simulate reading player data at various offsets
+    let player_data_offset = 0x1000; // Example offset
+    let base_addr = client_base + player_data_offset;
+    
+    println!("🎮 Reading player data from 0x{:X}...", base_addr);
+    
+    // Read different data types
+    match handle.read_sized::<u32>(base_addr) {
+        Ok(health) => {
+            println!("💖 Health: {} HP", health);
+            
+            // Read armor
+            if let Ok(armor) = handle.read_sized::<u32>(base_addr + 0x4) {
+                println!("🛡️ Armor: {} AP", armor);
+            }
+            
+            // Read money
+            if let Ok(money) = handle.read_sized::<i32>(base_addr + 0x8) {
+                println!("💰 Money: ${}", money);
+            }
+            
+            // Read position vector
+            let mut position = [0.0f32; 3];
+            if handle.read_slice(base_addr + 0x100, &mut position).is_ok() {
+                println!("📍 Position: ({:.1}, {:.1}, {:.1})", 
+                    position[0], position[1], position[2]);
+            }
+            
+            // Read player name
+            if let Ok(name) = handle.read_string(base_addr + 0x200, Some(32)) {
+                if !name.is_empty() {
+                    println!("👤 Player name: {}", name);
+                }
+            }
+            
+            // Performance metrics
+            let start = std::time::Instant::now();
+            for _ in 0..1000 {
+                let _ = handle.read_sized::<u32>(base_addr);
+            }
+            let duration = start.elapsed();
+            println!("⚡ 1000 reads in {:?} ({:.2}μs per read)", 
+                duration, duration.as_micros() as f64 / 1000.0);
+            
+        }
+        Err(e) => {
+            println!("❌ Failed to read memory: {}", e);
+            println!("💡 This is expected in demo mode - actual CS2 not running");
+        }
+    }
+    
+    println!("✅ Memory analysis complete");
+    Ok(())
+}</textarea>
+                    </div>
+                    <div class="output-panel">
+                        <div class="example-tabs">
+                            <button class="tab-button active" onclick="switchTab('memory-reading', 'output')">Output</button>
+                            <button class="tab-button" onclick="switchTab('memory-reading', 'memory')">Memory View</button>
+                            <button class="tab-button" onclick="switchTab('memory-reading', 'performance')">Performance</button>
+                        </div>
+                        <div class="tab-content active" id="memory-reading-output">
+                            <div class="output-header">Console Output</div>
+                            <div class="output-content" id="memory-reading-output-content">
+                                <div class="output-line output-info">Click "Run" to execute the memory reading example</div>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="memory-reading-memory">
+                            <div class="memory-visualizer">
+                                <div class="inspector-header">Memory Layout Visualization</div>
+                                <div class="memory-grid" id="memory-reading-memory-content">
+                                    <div class="output-line output-info">Run the example to see memory visualization</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="memory-reading-performance">
+                            <div class="performance-metrics" id="memory-reading-performance-content">
+                                <div class="output-line output-info">Run the example to see performance metrics</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Example 3: ESP Rendering -->
+            <div class="interactive-example">
+                <div class="example-header">
+                    <h3 class="example-title">🎨 ESP Overlay Rendering Pipeline</h3>
+                    <div class="example-controls">
+                        <button class="btn-run" onclick="runExample('esp-rendering')">▶ Run</button>
+                        <button class="btn-reset" onclick="resetExample('esp-rendering')">↻ Reset</button>
+                    </div>
+                </div>
+                <div class="example-content">
+                    <div class="code-panel">
+                        <textarea class="code-editor" id="esp-rendering-code">use overlay::{OverlayTarget, OverlayOptions, Color};
+use cs2::{CS2Handle, StateEntityList};
+use anyhow::Result;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    println!("🎨 Initializing ESP overlay system...");
+    
+    // Setup overlay targeting CS2
+    let target = OverlayTarget::WindowTitle("Counter-Strike 2".to_string());
+    let options = OverlayOptions {
+        vsync: true,
+        transparent: true,
+        topmost: true,
+        ..Default::default()
+    };
+    
+    println!("✅ Overlay configuration ready");
+    
+    // Colors for different entity types
+    let enemy_color = Color::from_rgba([255, 50, 50, 255]); // Red
+    let teammate_color = Color::from_rgba([50, 255, 50, 255]); // Green
+    let weapon_color = Color::from_rgba([255, 255, 50, 255]); // Yellow
+    
+    // Simulate ESP rendering loop
+    println!("🔄 Starting ESP rendering simulation...");
+    
+    let mut frame_count = 0;
+    let start_time = std::time::Instant::now();
+    
+    // Simulate 60 frames
+    for frame in 0..60 {
+        frame_count += 1;
+        
+        // Simulate overlay operations
+        println!("Frame {}: Begin overlay frame", frame + 1);
+        
+        // Simulate entity processing
+        let simulated_entities = [
+            ("Player_Enemy_1", (100.0, 200.0), enemy_color),
+            ("Player_Teammate_1", (300.0, 150.0), teammate_color),
+            ("Weapon_AK47", (250.0, 400.0), weapon_color),
+            ("Player_Enemy_2", (500.0, 300.0), enemy_color),
+        ];
+        
+        for (name, (x, y), color) in &simulated_entities {
+            // Simulate drawing ESP box
+            println!("  🔲 Drawing ESP box for {} at ({:.0}, {:.0})", name, x, y);
+            
+            // Simulate drawing text
+            println!("  📝 Drawing name: {}", name);
+            
+            // Simulate health bar
+            let health_percent = 75.0; // Simulated health
+            println!("  💖 Health bar: {:.0}%", health_percent);
+        }
+        
+        println!("Frame {}: End overlay frame", frame + 1);
+        
+        // Simulate frame timing
+        std::thread::sleep(std::time::Duration::from_millis(16)); // ~60 FPS
+    }
+    
+    let elapsed = start_time.elapsed();
+    let avg_frame_time = elapsed.as_millis() as f64 / frame_count as f64;
+    let fps = 1000.0 / avg_frame_time;
+    
+    println!("📊 ESP Performance Summary:");
+    println!("  → Frames rendered: {}", frame_count);
+    println!("  → Total time: {:?}", elapsed);
+    println!("  → Average FPS: {:.1}", fps);
+    println!("  → Frame time: {:.2}ms", avg_frame_time);
+    
+    println!("✅ ESP overlay simulation complete");
+    Ok(())
+}</textarea>
+                    </div>
+                    <div class="output-panel">
+                        <div class="example-tabs">
+                            <button class="tab-button active" onclick="switchTab('esp-rendering', 'output')">Output</button>
+                            <button class="tab-button" onclick="switchTab('esp-rendering', 'visualization')">ESP View</button>
+                            <button class="tab-button" onclick="switchTab('esp-rendering', 'performance')">Performance</button>
+                        </div>
+                        <div class="tab-content active" id="esp-rendering-output">
+                            <div class="output-header">Console Output</div>
+                            <div class="output-content" id="esp-rendering-output-content">
+                                <div class="output-line output-info">Click "Run" to execute the ESP rendering example</div>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="esp-rendering-visualization">
+                            <div class="memory-visualizer">
+                                <div class="inspector-header">ESP Overlay Visualization</div>
+                                <div id="esp-rendering-visualization-content">
+                                    <div class="output-line output-info">Run the example to see ESP visualization</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="esp-rendering-performance">
+                            <div class="performance-metrics" id="esp-rendering-performance-content">
+                                <div class="output-line output-info">Run the example to see performance metrics</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 1.5rem; margin: 2rem 0;">
+                <h4 style="color: #495057; margin-top: 0;">💡 Interactive Features</h4>
+                <ul style="color: #495057; margin-left: 1.5rem;">
+                    <li><strong>Live Code Execution</strong>: Modify the code and run it to see immediate results</li>
+                    <li><strong>Variable Inspector</strong>: View variable values and memory state during execution</li>
+                    <li><strong>Performance Metrics</strong>: Real-time performance analysis and optimization tips</li>
+                    <li><strong>Memory Visualization</strong>: Visual representation of memory layout and data structures</li>
+                    <li><strong>Error Handling</strong>: Comprehensive error messages with debugging information</li>
+                </ul>
+            </div>
+
+            <h3>🔗 Related Documentation</h3>
+            <div class="related-links">
+                <ul>
+                    <li><a href="basic-examples.html">Basic Code Examples</a></li>
+                    <li><a href="../api/cs2/index.html">CS2 Core API Reference</a></li>
+                    <li><a href="../api/overlay/index.html">Overlay Rendering System</a></li>
+                    <li><a href="../guides/getting-started.html">Getting Started Guide</a></li>
+                    <li><a href="../guides/cs2-internals/index.html">CS2 Internals Guide</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="interactive-examples.js"></script>
+</body>
+</html>

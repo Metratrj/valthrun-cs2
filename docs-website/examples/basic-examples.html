@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Examples - Valthrun-CS2 Documentation</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="../index.html" style="color: white; text-decoration: none;">
+                    <h1>Valthrun-CS2 Documentation</h1>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="content-section">
+            <h2>📖 Code Examples</h2>
+            
+            <div style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 8px; padding: 1.5rem; margin: 1.5rem 0;">
+                <h3 style="margin-top: 0; color: #1976d2;">🚀 Try Interactive Examples!</h3>
+                <p style="margin-bottom: 1rem; color: #424242;">Experience live code execution with our interactive examples featuring real-time output, variable inspection, and performance metrics.</p>
+                <a href="interactive-examples.html" style="display: inline-block; background: #1976d2; color: white; padding: 0.75rem 1.5rem; border-radius: 6px; text-decoration: none; font-weight: 600; transition: background-color 0.2s;">Launch Interactive Examples →</a>
+            </div>
+            
+            <p>Practical examples demonstrating how to use the Valthrun-CS2 framework for various CS2 external tool development scenarios.</p>
+
+            <h3>🎯 Basic Player Counter</h3>
+            <p>Count the number of players currently in the game:</p>
+            <div class="code-example">use cs2::{CS2Handle, StateEntityList, StateCS2Memory, StateCS2Handle};
+use utils_state::StateRegistry;
+use anyhow::Result;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    env_logger::init();
+
+    // Create CS2 handle and set up state
+    let handle = CS2Handle::create(false)?;
+    let memory = handle.create_memory_view();
+    
+    let mut states = StateRegistry::new();
+    states.set(StateCS2Handle::new(handle.clone()))?;
+    states.set(StateCS2Memory::new(memory))?;
+
+    // Initialize entity list
+    let mut entity_list = StateEntityList::create(&states, ())?;
+    entity_list.update(&states)?;
+
+    // Count players
+    let mut player_count = 0;
+    for entity in entity_list.entities() {
+        // Check if entity is a player (simplified)
+        if let Ok(entity_ptr) = entity.entity_ptr::<()>() {
+            // Additional validation would go here
+            player_count += 1;
+        }
+    }
+
+    println!("🎮 Active players: {}", player_count);
+    println!("📊 Total entities: {}", entity_list.entities().len());
+
+    Ok(())
+}</div>
+
+            <h3>🏃‍♂️ Entity Iteration Demo</h3>
+            <p>Demonstrate efficient entity iteration and filtering:</p>
+            <div class="code-example">use cs2::{CS2Handle, StateEntityList, CEntityIdentityEx};
+use anyhow::Result;
+
+async fn iterate_entities() -> Result<()> {
+    let handle = CS2Handle::create(false)?;
+    // ... setup states ...
+    let entity_list = /* get from state */;
+
+    println!("🔍 Iterating through entities...");
+    
+    for (index, entity) in entity_list.entities().iter().enumerate() {
+        // Get entity handle for validation
+        match entity.handle::<()>() {
+            Ok(handle) => {
+                println!("Entity {}: Index {}, Handle valid", 
+                    index, handle.get_entity_index());
+                
+                // Get entity pointer
+                if let Ok(ptr) = entity.entity_ptr::<()>() {
+                    println!("  → Pointer: 0x{:X}", ptr.address());
+                }
+                
+                // Get class info
+                if let Ok(class_info) = entity.entity_class_info() {
+                    println!("  → Class: 0x{:X}", class_info.address());
+                }
+            }
+            Err(e) => {
+                println!("Entity {}: Invalid handle - {}", index, e);
+            }
+        }
+    }
+
+    Ok(())
+}</div>
+
+            <h3>🧠 Memory Reading Examples</h3>
+            <p>Different ways to read data from CS2 memory:</p>
+            <div class="code-example">use cs2::{CS2Handle, Module};
+use anyhow::Result;
+
+async fn memory_examples() -> Result<()> {
+    let handle = CS2Handle::create(false)?;
+    
+    // Example 1: Read single values
+    let client_base = handle.memory_address(Module::Client, 0x1000)?;
+    
+    let health: u32 = handle.read_sized(client_base)?;
+    let armor: u32 = handle.read_sized(client_base + 0x4)?;
+    let money: i32 = handle.read_sized(client_base + 0x8)?;
+    
+    println!("💖 Health: {}", health);
+    println!("🛡️ Armor: {}", armor);
+    println!("💰 Money: ${}", money);
+
+    // Example 2: Read arrays
+    let mut position = [0.0f32; 3];
+    handle.read_slice(client_base + 0x100, &mut position)?;
+    println!("📍 Position: ({:.2}, {:.2}, {:.2})", 
+        position[0], position[1], position[2]);
+
+    // Example 3: Read strings
+    let player_name = handle.read_string(client_base + 0x200, Some(32))?;
+    println!("👤 Player: {}", player_name);
+
+    // Example 4: Bulk data reading
+    let mut buffer = vec![0u8; 1024];
+    handle.read_slice(client_base + 0x1000, &mut buffer)?;
+    println!("📦 Read {} bytes of data", buffer.len());
+
+    Ok(())
+}</div>
+
+            <h3>🔍 Signature Resolution</h3>
+            <p>Using signatures to find dynamic offsets:</p>
+            <div class="code-example">use cs2::{CS2Handle, Module, Signature, SignatureType};
+use anyhow::Result;
+
+// Example signature (this would be defined elsewhere)
+struct ExampleSignature;
+
+impl SearchPattern for ExampleSignature {
+    fn length(&self) -> usize { 4 }
+    fn is_matching(&self, data: &[u8]) -> bool {
+        // Pattern matching logic
+        data == &[0x48, 0x89, 0x5C, 0x24]
+    }
+}
+
+async fn signature_example() -> Result<()> {
+    let handle = CS2Handle::create(false)?;
+    
+    // Create a signature
+    let entity_list_sig = Signature {
+        debug_name: "EntityList".into(),
+        pattern: Box::new(ExampleSignature),
+        offset: 3,
+        value_type: SignatureType::RelativeAddress { inst_length: 7 },
+    };
+
+    // Resolve the signature
+    match handle.resolve_signature(Module::Client, &entity_list_sig) {
+        Ok(address) => {
+            println!("✅ EntityList found at: 0x{:X}", address);
+            
+            // Use the resolved address
+            let entity_count: u32 = handle.read_sized(address)?;
+            println!("📊 Entity count: {}", entity_count);
+        }
+        Err(e) => {
+            println!("❌ Failed to resolve signature: {}", e);
+        }
+    }
+
+    Ok(())
+}</div>
+
+            <h3>🎨 Basic Overlay Example</h3>
+            <p>Simple overlay rendering setup:</p>
+            <div class="code-example">use overlay::{OverlayTarget, OverlayOptions};
+use anyhow::Result;
+
+async fn overlay_example() -> Result<()> {
+    // Create overlay targeting CS2 window
+    let target = OverlayTarget::WindowTitle("Counter-Strike 2".to_string());
+    let options = OverlayOptions::default();
+    
+    // Initialize overlay (pseudo-code)
+    let mut overlay = overlay::create_overlay(target, options)?;
+    
+    // Rendering loop
+    loop {
+        overlay.begin_frame()?;
+        
+        // Draw simple text
+        overlay.draw_text(
+            "Valthrun-CS2 Overlay", 
+            10.0, 10.0, 
+            0xFFFFFFFF
+        )?;
+        
+        // Draw entity positions (if available)
+        // for entity in entities {
+        //     overlay.draw_circle(entity.screen_pos, 5.0, 0xFF00FF00)?;
+        // }
+        
+        overlay.end_frame()?;
+        
+        // Sleep to maintain frame rate
+        tokio::time::sleep(tokio::time::Duration::from_millis(16)).await;
+    }
+}</div>
+
+            <h3>📡 Radar Client Example</h3>
+            <p>Sharing game data via radar system:</p>
+            <div class="code-example">use radar_client::{RadarClient, GameData, PlayerInfo};
+use anyhow::Result;
+
+async fn radar_example() -> Result<()> {
+    // Initialize radar client
+    let mut radar = RadarClient::new("ws://localhost:8080")?;
+    radar.connect().await?;
+    
+    println!("📡 Connected to radar server");
+
+    // Game data collection loop
+    loop {
+        // Collect current game state
+        let mut game_data = GameData::new();
+        
+        // Add player information
+        // for player in get_players()? {
+        //     game_data.players.push(PlayerInfo {
+        //         name: player.name,
+        //         position: player.position,
+        //         health: player.health,
+        //         team: player.team,
+        //     });
+        // }
+        
+        // Send to radar server
+        radar.send_game_data(&game_data).await?;
+        
+        // Update every 100ms
+        tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
+    }
+}</div>
+
+            <h3>⚙️ Settings Management</h3>
+            <p>Managing configuration and user settings:</p>
+            <div class="code-example">use controller::settings::{Config, SettingsManager};
+use anyhow::Result;
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+struct MySettings {
+    enable_esp: bool,
+    esp_color: u32,
+    show_health: bool,
+    radar_enabled: bool,
+}
+
+impl Default for MySettings {
+    fn default() -> Self {
+        Self {
+            enable_esp: true,
+            esp_color: 0xFF00FF00,
+            show_health: true,
+            radar_enabled: false,
+        }
+    }
+}
+
+async fn settings_example() -> Result<()> {
+    // Load settings from file
+    let mut settings = SettingsManager::<MySettings>::load("config.json")
+        .unwrap_or_default();
+    
+    println!("⚙️ Current settings:");
+    println!("  ESP Enabled: {}", settings.data.enable_esp);
+    println!("  ESP Color: 0x{:X}", settings.data.esp_color);
+    println!("  Show Health: {}", settings.data.show_health);
+    
+    // Modify settings
+    settings.data.esp_color = 0xFF0000FF; // Change to blue
+    
+    // Save settings
+    settings.save("config.json")?;
+    println!("💾 Settings saved");
+
+    Ok(())
+}</div>
+
+            <h3>🛡️ Error Handling Best Practices</h3>
+            <p>Robust error handling patterns:</p>
+            <div class="code-example">use cs2::{CS2Handle, Module};
+use anyhow::{Result, Context, bail};
+
+async fn error_handling_example() -> Result<()> {
+    // Handle creation with context
+    let handle = CS2Handle::create(false)
+        .context("Failed to create CS2 handle - is CS2 running?")?;
+
+    // Address calculation with validation
+    let client_base = handle.memory_address(Module::Client, 0x1000)
+        .context("Failed to get client.dll base address")?;
+
+    // Memory reading with fallback
+    let health = match handle.read_sized::<u32>(client_base) {
+        Ok(h) => h,
+        Err(e) => {
+            eprintln!("⚠️ Failed to read health: {}", e);
+            0 // Default value
+        }
+    };
+
+    // Bounds checking
+    if health > 100 {
+        bail!("Invalid health value: {} (expected 0-100)", health);
+    }
+
+    // Range validation for addresses
+    if let Some(offset) = handle.module_address(Module::Client, client_base) {
+        println!("✅ Address 0x{:X} is at client.dll+0x{:X}", client_base, offset);
+    } else {
+        bail!("Address 0x{:X} is outside client.dll bounds", client_base);
+    }
+
+    Ok(())
+}</div>
+
+            <h3>🔄 Performance Optimization</h3>
+            <p>Tips for optimal performance:</p>
+            <div class="code-example">use cs2::{CS2Handle, StateEntityList};
+use std::time::Instant;
+use anyhow::Result;
+
+async fn performance_example() -> Result<()> {
+    let handle = CS2Handle::create(false)?;
+    
+    // Batch memory reads instead of individual calls
+    let base = handle.memory_address(Module::Client, 0x1000)?;
+    
+    // ❌ Slow: Multiple individual reads
+    // let health = handle.read_sized::<u32>(base)?;
+    // let armor = handle.read_sized::<u32>(base + 4)?;
+    // let money = handle.read_sized::<i32>(base + 8)?;
+    
+    // ✅ Fast: Single bulk read
+    let mut data = [0u32; 3];
+    handle.read_slice(base, &mut data)?;
+    let (health, armor, money) = (data[0], data[1], data[2] as i32);
+    
+    // Measure performance
+    let start = Instant::now();
+    
+    // Perform operations
+    for _ in 0..1000 {
+        let _value: u32 = handle.read_sized(base)?;
+    }
+    
+    let duration = start.elapsed();
+    println!("⏱️ 1000 reads took: {:?}", duration);
+    println!("📊 Average per read: {:?}", duration / 1000);
+
+    Ok(())
+}</div>
+
+            <div style="background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 8px; padding: 1.5rem; margin: 2rem 0;">
+                <h4 style="color: #0c5460; margin-top: 0;">💡 Pro Tips</h4>
+                <ul style="color: #0c5460; margin-left: 1.5rem;">
+                    <li><strong>Cache frequently accessed data</strong> to reduce memory reads</li>
+                    <li><strong>Use bulk reads</strong> when reading multiple consecutive values</li>
+                    <li><strong>Validate addresses</strong> before accessing to prevent crashes</li>
+                    <li><strong>Handle errors gracefully</strong> with meaningful context messages</li>
+                    <li><strong>Monitor performance</strong> and optimize hot paths</li>
+                </ul>
+            </div>
+
+            <h3>🔗 Related Resources</h3>
+            <ul style="margin-left: 2rem;">
+                <li><a href="../../target/doc/cs2/index.html">CS2 API Documentation</a> - Complete API reference</li>
+                <li><a href="../../target/doc/controller/index.html">Controller Documentation</a> - Enhancement system</li>
+                <li><a href="../../target/doc/overlay/index.html">Overlay Documentation</a> - Rendering system</li>
+                <li><a href="../guides/getting-started.html">Getting Started Guide</a> - Setup instructions</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Valthrun Contributors. Educational project.</p>
+                <p><a href="../index.html" style="color: #ffd700;">← Back to Documentation Home</a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
