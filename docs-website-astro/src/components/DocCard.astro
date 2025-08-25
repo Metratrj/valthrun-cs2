@@ -1,0 +1,88 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  tags?: string[];
+  lastUpdated?: string;
+}
+
+const { title, description, href, tags = [], lastUpdated } = Astro.props;
+---
+
+<a href={href} class="doc-card">
+  <div class="doc-card-content">
+    <h3 class="doc-card-title">{title}</h3>
+    <p class="doc-card-description">{description}</p>
+    {tags.length > 0 && (
+      <div class="doc-card-tags">
+        {tags.map((tag) => (
+          <span class="doc-card-tag">{tag}</span>
+        ))}
+      </div>
+    )}
+    {lastUpdated && (
+      <div class="doc-card-meta">
+        Updated: {lastUpdated}
+      </div>
+    )}
+  </div>
+</a>
+
+<style>
+  .doc-card {
+    display: block;
+    background: var(--card-bg);
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .doc-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-color: rgba(102, 126, 234, 0.3);
+  }
+
+  .doc-card-content {
+    padding: 1.5rem;
+  }
+
+  .doc-card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 0.75rem 0;
+    color: var(--text);
+  }
+
+  .doc-card-description {
+    color: #666;
+    margin: 0 0 1rem 0;
+    line-height: 1.5;
+  }
+
+  .doc-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .doc-card-tag {
+    background: rgba(102, 126, 234, 0.1);
+    color: var(--primary);
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .doc-card-meta {
+    font-size: 0.8rem;
+    color: #999;
+  }
+</style>

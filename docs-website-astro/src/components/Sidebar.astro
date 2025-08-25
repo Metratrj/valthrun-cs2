@@ -1,0 +1,149 @@
+---
+interface SidebarItem {
+  label: string;
+  href?: string;
+  children?: SidebarItem[];
+  isExpanded?: boolean;
+}
+
+const sidebarItems: SidebarItem[] = [
+  {
+    label: 'Getting Started',
+    href: '/guides/getting-started',
+  },
+  {
+    label: 'API Reference',
+    isExpanded: true,
+    children: [
+      { label: 'CS2 Core', href: '/api/cs2' },
+      { label: 'Controller', href: '/api/controller' },
+      { label: 'Overlay', href: '/api/overlay' },
+      { label: 'Radar System', href: '/api/radar' },
+    ]
+  },
+  {
+    label: 'Guides',
+    children: [
+      { label: 'CS2 Internals', href: '/guides/cs2-internals' },
+      { label: 'Enhancement Development', href: '/guides/enhancement-dev' },
+      { label: 'Architecture Overview', href: '/guides/architecture' },
+    ]
+  },
+  {
+    label: 'Examples',
+    href: '/examples',
+  },
+];
+---
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h3>Documentation</h3>
+  </div>
+  <nav class="sidebar-nav">
+    <ul class="sidebar-menu">
+      {sidebarItems.map((item) => (
+        <li class="sidebar-item">
+          {item.href ? (
+            <a href={item.href} class="sidebar-link">{item.label}</a>
+          ) : (
+            <span class="sidebar-label">{item.label}</span>
+          )}
+          {item.children && (
+            <ul class="sidebar-submenu">
+              {item.children.map((child) => (
+                <li>
+                  <a href={child.href} class="sidebar-link submenu-link">{child.label}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+</aside>
+
+<style>
+  .sidebar {
+    width: 280px;
+    background: var(--card-bg);
+    border-right: 1px solid var(--border);
+    height: calc(100vh - 80px);
+    position: fixed;
+    top: 80px;
+    left: 0;
+    overflow-y: auto;
+    padding: 1rem 0;
+    transition: all 0.3s ease;
+  }
+
+  .sidebar-header {
+    padding: 0 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+
+  .sidebar-header h3 {
+    color: var(--text);
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  .sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sidebar-item {
+    margin-bottom: 0.25rem;
+  }
+
+  .sidebar-link {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+  }
+
+  .sidebar-link:hover {
+    background: #f8f9fa;
+    border-left-color: var(--primary);
+  }
+
+  .sidebar-label {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    color: #666;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar-submenu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .submenu-link {
+    padding-left: 2.5rem;
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: relative;
+      top: 0;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>

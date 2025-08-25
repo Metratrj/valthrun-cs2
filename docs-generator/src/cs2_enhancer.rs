@@ -248,20 +248,79 @@ impl<'a> CS2DocEnhancer<'a> {
     }
 
     fn estimate_field_size(&self, type_name: &str) -> usize {
-        match type_name {
-            "u8" | "i8" | "bool" => 1,
-            "u16" | "i16" => 2,
-            "u32" | "i32" | "f32" => 4,
-            "u64" | "i64" | "f64" | "usize" | "isize" => 8,
-            s if s.starts_with("*") => 8, // Pointer size on 64-bit
-            s if s.starts_with("&") => 8, // Reference size on 64-bit
-            s if s.starts_with("Vec<") => 24, // Vec has 3 pointers
-            s if s.starts_with("String") => 24, // String has 3 fields
-            s if s.starts_with("Option<") => {
-                // Simplified - Option<T> is usually size_of::<T>() + discriminant
-                self.estimate_field_size(s.trim_start_matches("Option<").trim_end_matches(">")) + 1
-            },
-            _ => 8, // Default assumption for unknown types
+        // Clean up the type name by removing references and mutability
+        let clean_type = type_name
+            .trim_start_matches("&mut ")
+            .trim_start_matches("& ");
+
+        // Handle primitive types
+        match clean_type {
+            "u8" | "i8" | "bool" => return 1,
+            "u16" | "i16" => return 2,
+            "u32" | "i32" | "f32" => return 4,
+            "u64" | "i64" | "f64" | "usize" | "isize" => return 8,
+            _ => {}
+        }
+
+        // Handle complex types with pattern matching
+        if clean_type.starts_with("*mut ") || clean_type.starts_with("*const ") {
+            8 // Pointer size on 64-bit
+        } else if clean_type.starts_with("&mut ") || clean_type.starts_with("& ") {
+            8 // Reference size on 64-bit
+        } else if clean_type.starts_with("Vec<") {
+            24 // Vec has 3 pointers (ptr, len, cap)
+        } else if clean_type.starts_with("String") {
+            24 // String has 3 fields (ptr, len, cap)
+        } else if clean_type.starts_with("Option<") {
+            let inner_type = clean_type.trim_start_matches("Option<").trim_end_matches(">");
+            // Option<T> is usually size_of::<T>() + discriminant, but discriminant might be optimized away
+            self.estimate_field_size(inner_type).max(1) + 1
+        } else if clean_type.starts_with("Result<") {
+            // Similar to Option, but for Result<T, E>
+            let types: Vec<&str> = clean_type.split(',').collect();
+            if types.len() >= 2 {
+                let t_size = self.estimate_field_size(types[0].trim_start_matches("Result<"));
+                let e_size = self.estimate_field_size(types[1].trim_end_matches(">"));
+                t_size.max(e_size) + 1 // discriminant size
+            } else {
+                16 // Default for complex Result types
+            }
+        } else if clean_type.starts_with("Box<") {
+            8 // Box is just a pointer
+        } else if clean_type.starts_with("Arc<") || clean_type.starts_with("Rc<") {
+            8 // Smart pointers are single pointer
+        } else if clean_type.starts_with("HashMap<") || clean_type.starts_with("BTreeMap<") {
+            48 // Maps have multiple internal pointers
+        } else if clean_type.starts_with("HashSet<") || clean_type.starts_with("BTreeSet<") {
+            48 // Sets similar to maps
+        } else if clean_type.starts_with("[") && clean_type.contains(";") {
+            // Arrays like [T; N] - extract size from the N
+            if let Some(semicolon_pos) = clean_type.find(';') {
+                let size_str = &clean_type[semicolon_pos + 1..clean_type.len() - 1];
+                if let Ok(array_size) = size_str.trim().parse::<usize>() {
+                    let element_type = &clean_type[1..semicolon_pos];
+                    let element_size = self.estimate_field_size(element_type.trim());
+                    return element_size * array_size;
+                }
+            }
+            0 // Fallback for malformed array types
+        } else if clean_type.starts_with("std::collections::") {
+            48 // Most collections are around this size
+        } else if clean_type.contains("::") {
+            // For custom types, we can't know the exact size, but we can make educated guesses
+            if clean_type.contains("Handle") || clean_type.contains("Ptr") {
+                8 // Usually pointers
+            } else if clean_type.contains("Id") || clean_type.contains("Index") {
+                4 // Usually indices/IDs
+            } else if clean_type.contains("Vec") {
+                24 // Vector-like
+            } else if clean_type.contains("String") {
+                24 // String-like
+            } else {
+                8 // Default for unknown custom types
+            }
+        } else {
+            8 // Default assumption for unknown types
         }
     }
 

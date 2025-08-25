@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Valthrun-CS2 Documentation" description="Comprehensive documentation for the Valthrun-CS2 project">
+  <div class="hero">
+    <h1>Welcome to Valthrun-CS2 Documentation</h1>
+    <p>Comprehensive API documentation and guides for the Valthrun-CS2 project</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-number">18+</span>
+      <span class="stat-label">Crates</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">100+</span>
+      <span class="stat-label">Modules</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">1000+</span>
+      <span class="stat-label">Items</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">95%+</span>
+      <span class="stat-label">Documented</span>
+    </div>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>🎯 CS2 Core Interface</h3>
+      <p>Enhanced documentation for the core CS2 interface with memory layouts, entity relationships, and performance metrics.</p>
+      <a href="/api/cs2" class="btn">Explore CS2 API</a>
+    </div>
+
+    <div class="feature-card">
+      <h3>🎨 Overlay System</h3>
+      <p>DirectX, OpenGL, and Vulkan rendering capabilities for creating visual overlays.</p>
+      <a href="/api/overlay" class="btn">View Overlay Docs</a>
+    </div>
+
+    <div class="feature-card">
+      <h3>🎮 Controller</h3>
+      <p>Main application logic for enhancements, settings management, and user interaction.</p>
+      <a href="/api/controller" class="btn">See Controller API</a>
+    </div>
+
+    <div class="feature-card">
+      <h3>📡 Radar System</h3>
+      <p>Networked radar for sharing game data with web clients and external tools.</p>
+      <a href="/api/radar" class="btn">Radar Documentation</a>
+    </div>
+  </div>
+
+  <div class="quick-start">
+    <h2>🚀 Quick Start</h2>
+    <p>Get started with Valthrun-CS2 in just a few lines of code:</p>
+    <div class="code-example">
+      <pre><code>use cs2::{CS2Handle, StateCS2Memory, StateEntityList};
+use anyhow::Result;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    // Create CS2 process handle
+    let handle = CS2Handle::create(false)?;
+    
+    // Initialize memory view
+    let memory = handle.create_memory_view();
+    
+    // Access entity list
+    let entity_list = StateEntityList::create(&states, ())?;
+    
+    // Iterate through entities
+    for entity in entity_list.entities() {
+        if let Ok(handle) = entity.handle::<()>() {
+            println!("Entity index: {}", handle.get_entity_index());
+        }
+    }
+    
+    Ok(())
+}</code></pre>
+    </div>
+    <p>
+      <a href="/api/cs2" class="btn btn-primary">View Full API Documentation</a>
+      <a href="/examples" class="btn btn-secondary">See More Examples</a>
+    </p>
+  </div>
+
+  <style>
+    .hero {
+      text-align: center;
+      padding: 3rem 0;
+      color: var(--text);
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      opacity: 0.8;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .stat {
+      text-align: center;
+      background: var(--card-bg);
+      padding: 1.25rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-top: 0.5rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .feature-card h3 {
+      color: var(--text);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+
+    .feature-card p {
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.25rem;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 25px;
+      font-weight: 500;
+      transition: transform 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      text-decoration: none;
+      color: white;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #ff8c00 100%);
+      color: #333;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .quick-start {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 10px;
+      margin: 3rem 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .quick-start h2 {
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      font-size: 1.8rem;
+    }
+
+    .code-example {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1.25rem;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      overflow-x: auto;
+      font-family: 'Fira Code', 'Monaco', 'Cascadia Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2rem;
+      }
+      
+      .hero p {
+        font-size: 1rem;
+      }
+      
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</BaseLayout>

@@ -10,6 +10,7 @@
     <script src="assets/navigation.js" defer></script>
     <script src="assets/mobile.js" defer></script>
     <script src="assets/mermaid-integration.js" defer></script>
+    <script src="assets/layout-tester.js" defer></script>
     <script src="assets/validator.js" defer></script>
     <style>
         * {
@@ -480,5 +481,27 @@ println!("EntityList found at: 0x{:X}", entity_list_addr);</div>
             </div>
         </div>
     </footer>
+
+    <script>
+        // Initialize layout testing when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Run automatic layout validations
+            if (window.autoLayoutValidator) {
+                const validationResults = window.autoLayoutValidator.runValidations();
+                if (!validationResults.passed) {
+                    console.warn('Layout validation issues detected:', validationResults.issues);
+                }
+            }
+            
+            // Run comprehensive layout tests if requested
+            if (window.location.search.includes('runLayoutTests=true')) {
+                if (window.layoutTester) {
+                    window.layoutTester.runAllTests().then(results => {
+                        console.log('Layout tests completed:', results);
+                    });
+                }
+            }
+        });
+    </script>
 </body>
 </html>

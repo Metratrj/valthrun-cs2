@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="API Documentation - Valthrun-CS2" description="Complete API documentation for all Valthrun-CS2 modules">
+  <h1>📚 API Documentation</h1>
+  <p>Complete documentation for all modules in the Valthrun-CS2 project.</p>
+
+  <div class="api-grid">
+    <div class="api-card">
+      <h3>CS2 Core</h3>
+      <p>Process handle, entity management, memory access, and schema definitions</p>
+      <a href="/api/cs2" class="btn">View Documentation</a>
+    </div>
+    
+    <div class="api-card">
+      <h3>Controller</h3>
+      <p>Main application logic, enhancements, and user interface management</p>
+      <a href="/api/controller" class="btn">View Documentation</a>
+    </div>
+    
+    <div class="api-card">
+      <h3>Overlay</h3>
+      <p>Cross-platform rendering system with DirectX, OpenGL, and Vulkan support</p>
+      <a href="/api/overlay" class="btn">View Documentation</a>
+    </div>
+    
+    <div class="api-card">
+      <h3>Radar Client</h3>
+      <p>Network client for sharing live game data with external radar systems</p>
+      <a href="/api/radar/client" class="btn">View Documentation</a>
+    </div>
+    
+    <div class="api-card">
+      <h3>Radar Server</h3>
+      <p>Server infrastructure for aggregating and distributing radar data</p>
+      <a href="/api/radar/server" class="btn">View Documentation</a>
+    </div>
+    
+    <div class="api-card">
+      <h3>CS2 Schema</h3>
+      <p>Auto-generated bindings for CS2 internal data structures</p>
+      <a href="/api/cs2/schema" class="btn">View Documentation</a>
+    </div>
+  </div>
+
+  <style>
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .api-card {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .api-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .api-card h3 {
+      color: var(--text);
+      margin-bottom: 0.75rem;
+      font-size: 1.25rem;
+    }
+
+    .api-card p {
+      color: #666;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+    }
+  </style>
+</BaseLayout>
